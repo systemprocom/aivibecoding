@@ -155,6 +155,10 @@ const TRANSLATIONS = {
     "contact.emailLabel": "อีเมลติดต่อ:",
     "contact.btnPrimary": "ติดต่อสอบถาม / ลงทะเบียน",
     "contact.btnTop": "กลับขึ้นด้านบน",
+    "qr.title": "สแกนเข้าสู่เว็บไซต์",
+    "qr.subtitle": "เปิดดูบนสมาร์ตโฟนได้ทันที",
+    "qr.copy": "คัดลอกลิงก์เว็บ",
+    "qr.copied": "คัดลอกลิงก์แล้ว ✓",
 
     "footer.copy": "© 2026 AI Vibe Code. สร้างขึ้นเพื่อการศึกษาและเป็นต้นแบบรายวิชา",
     "chat.title": "ผู้ช่วยถามตอบรายวิชา",
@@ -318,6 +322,10 @@ const TRANSLATIONS = {
     "contact.emailLabel": "Email:",
     "contact.btnPrimary": "Inquire / Register",
     "contact.btnTop": "Back to Top",
+    "qr.title": "Scan to Open Website",
+    "qr.subtitle": "Instant access on mobile",
+    "qr.copy": "Copy Website URL",
+    "qr.copied": "URL Copied ✓",
 
     "footer.copy": "© 2026 AI Vibe Code. Created for education and course showcase.",
     "chat.title": "Course Q&A Assistant",
@@ -392,6 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initScrollReveal();
   initActiveNavHighlight();
   initOfflineChatbot();
+  initQrCopyButton();
 });
 
 /* 1. Language Switcher (TH / EN) */
@@ -956,4 +965,24 @@ function findOfflineCourseAnswer(rawQuery) {
     return bestEntry[currentLang] || bestEntry.th;
   }
   return CHAT_FALLBACK[currentLang] || CHAT_FALLBACK.th;
+}
+
+/* 9. Copy Website URL Button (QR Card) */
+function initQrCopyButton() {
+  const btn = document.getElementById("copySiteUrlBtn");
+  if (!btn) return;
+  const siteUrl = "https://systemprocom.github.io/aivibecoding/";
+
+  btn.addEventListener("click", async () => {
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+    try {
+      await navigator.clipboard.writeText(siteUrl);
+      btn.textContent = dict["qr.copied"];
+    } catch {
+      btn.textContent = dict["prompt.copyFail"];
+    }
+    setTimeout(() => {
+      btn.textContent = (TRANSLATIONS[currentLang] || TRANSLATIONS.th)["qr.copy"];
+    }, 1800);
+  });
 }
