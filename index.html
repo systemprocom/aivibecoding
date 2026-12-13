@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Ambient Pastel Background Glow -->
@@ -620,7 +620,12 @@
         </div>
 
         <div class="register-card reveal">
-          <form class="register-form" id="registrationForm">
+          <form
+            class="register-form"
+            id="registrationForm"
+            action="https://script.google.com/macros/s/AKfycbxK6ae1WJWTduzcDCIAiHxpYpfQYLg1dU8IGgzYE6uCeaT857PxUMppccm4ao9T3bLpfA/exec"
+            method="POST"
+          >
             <div class="form-grid">
               <div class="form-field">
                 <label for="regFullName" data-i18n="reg.fullNameLabel">ชื่อ-นามสกุล *</label>
@@ -692,9 +697,9 @@
               <button class="btn btn-primary btn-lg" id="regSubmitBtn" type="submit" data-i18n="reg.submit">
                 ส่งข้อมูลลงทะเบียน
               </button>
-              <span class="sheet-badge" title="Google Sheet ID: 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc">
-                <span aria-hidden="true">📊</span>
-                <span data-i18n="reg.sheetNote">บันทึกอัตโนมัติลง Google Sheet</span>
+              <span class="sheet-badge" title="Connected to Google Apps Script -> Sheet 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc">
+                <span aria-hidden="true">🟢</span>
+                <span data-i18n="reg.sheetNote">เชื่อมต่อ Google Sheet อัตโนมัติแล้ว</span>
               </span>
             </div>
 
@@ -834,6 +839,6 @@
     </button>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

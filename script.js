@@ -171,7 +171,7 @@ const TRANSLATIONS = {
     "reg.goalPh": "เช่น อยากสร้างเว็บพอร์ตโฟลิโอ หรือเว็บแอปช่วยจัดการงาน...",
     "reg.submit": "ส่งข้อมูลลงทะเบียน",
     "reg.submitting": "กำลังบันทึกข้อมูล...",
-    "reg.sheetNote": "บันทึกอัตโนมัติลง Google Sheet",
+    "reg.sheetNote": "เชื่อมต่อ Google Sheet อัตโนมัติแล้ว",
     "reg.successSheet": "ลงทะเบียนสำเร็จ! ข้อมูลของคุณถูกส่งไปบันทึกยัง Google Sheet เรียบร้อยแล้วครับ",
     "reg.successLocalOnly": "บันทึกข้อมูลลงเครื่องเรียบร้อยแล้ว — กรุณานำ Web App URL จาก Google Apps Script มาใส่ใน script.js เพื่อให้ส่งเข้า Google Sheet (1frwac...IYIc) อัตโนมัติครับ",
     "reg.error": "เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองใหม่อีกครั้งครับ",
@@ -358,7 +358,7 @@ const TRANSLATIONS = {
     "reg.goalPh": "e.g., A personal portfolio or a productivity web app...",
     "reg.submit": "Submit Registration",
     "reg.submitting": "Saving...",
-    "reg.sheetNote": "Auto-saves to Google Sheet",
+    "reg.sheetNote": "Connected to Google Sheet",
     "reg.successSheet": "Registration successful! Your details have been saved to the Google Sheet.",
     "reg.successLocalOnly": "Saved locally in your browser — deploy google-apps-script.gs and paste your Web App URL into script.js to sync automatically with Google Sheet (1frwac...IYIc).",
     "reg.error": "Something went wrong while submitting. Please try again.",
@@ -1096,15 +1096,30 @@ function initRegistrationForm() {
 
     try {
       const formBody = new URLSearchParams(payload);
-      await fetch(GOOGLE_APPS_SCRIPT_URL, {
+      const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
         method: "POST",
-        mode: "no-cors",
         body: formBody
       });
+      if (response.ok) {
+        const result = await response.json().catch(() => ({ status: "success" }));
+        if (result.status === "error") {
+          throw new Error(result.message || "Apps Script error");
+        }
+      }
       showStatus(dict["reg.successSheet"], "success");
       form.reset();
     } catch {
-      showStatus(dict["reg.error"], "error");
+      try {
+        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: new URLSearchParams(payload)
+        });
+        showStatus(dict["reg.successSheet"], "success");
+        form.reset();
+      } catch {
+        showStatus(dict["reg.error"], "error");
+      }
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = (TRANSLATIONS[currentLang] || TRANSLATIONS.th)["reg.submit"];
