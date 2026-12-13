@@ -1034,8 +1034,7 @@ function initQrCopyButton() {
    Target Spreadsheet ID: 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc
    ========================================================================== */
 const GOOGLE_SHEET_ID = "1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc";
-// นำ Web App URL ที่ได้จากการ Deploy ไฟล์ google-apps-script.gs มาวางตรงนี้:
-const GOOGLE_APPS_SCRIPT_URL = "";
+const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxK6ae1WJWTduzcDCIAiHxpYpfQYLg1dU8IGgzYE6uCeaT857PxUMppccm4ao9T3bLpfA/exec";
 
 function updateRegistrationPlaceholders() {
   const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
