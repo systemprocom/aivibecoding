@@ -156,7 +156,12 @@ const TRANSLATIONS = {
     "contact.btnPrimary": "ติดต่อสอบถาม / ลงทะเบียน",
     "contact.btnTop": "กลับขึ้นด้านบน",
 
-    "footer.copy": "© 2026 AI Vibe Code. สร้างขึ้นเพื่อการศึกษาและเป็นต้นแบบรายวิชา"
+    "footer.copy": "© 2026 AI Vibe Code. สร้างขึ้นเพื่อการศึกษาและเป็นต้นแบบรายวิชา",
+    "chat.title": "ผู้ช่วยถามตอบรายวิชา",
+    "chat.status": "Offline • ข้อมูลในเว็บไซต์นี้เท่านั้น",
+    "chat.fab": "ถามตอบ",
+    "chat.send": "ส่ง",
+    "chat.placeholder": "พิมพ์คำถามเกี่ยวกับรายวิชา AI Vibe Code..."
   },
 
   en: {
@@ -314,7 +319,12 @@ const TRANSLATIONS = {
     "contact.btnPrimary": "Inquire / Register",
     "contact.btnTop": "Back to Top",
 
-    "footer.copy": "© 2026 AI Vibe Code. Created for education and course showcase."
+    "footer.copy": "© 2026 AI Vibe Code. Created for education and course showcase.",
+    "chat.title": "Course Q&A Assistant",
+    "chat.status": "Offline • Website content only",
+    "chat.fab": "Q&A Chat",
+    "chat.send": "Send",
+    "chat.placeholder": "Ask about the AI Vibe Code course..."
   }
 };
 
@@ -381,6 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAccordions();
   initScrollReveal();
   initActiveNavHighlight();
+  initOfflineChatbot();
 });
 
 /* 1. Language Switcher (TH / EN) */
@@ -426,6 +437,7 @@ function applyLanguage() {
   updateCurrentDate();
   renderPrompt(currentPromptKey);
   updateSyllabusToggleLabel();
+  updateChatbotLocale();
 }
 
 /* 1.5 Live Date Display (Thai Buddhist Era / English Gregorian) */
@@ -691,4 +703,257 @@ function initActiveNavHighlight() {
   );
 
   sections.forEach((section) => observer.observe(section));
+}
+
+/* ==========================================================================
+   8. Offline Q&A Chatbot (Strictly Website Content Only)
+   ========================================================================== */
+const CHAT_KB = [
+  {
+    id: "greeting",
+    keywords: ["สวัสดี", "หวัดดี", "ทักทาย", "hello", "hi", "hey", "ช่วยอะไรได้", "help"],
+    th: "สวัสดีครับ! ผมคือผู้ช่วยถามตอบแบบ Offline ของรายวิชา AI Vibe Code\nสามารถถามได้ทุกเรื่องที่อยู่ในเว็บไซต์นี้ เช่น:\n• AI Vibe Coding คืออะไร\n• แผนการเรียน 6 โมดูล (12 สัปดาห์)\n• เครื่องมือที่ใช้และตัวอย่างโปรเจกต์\n• เกณฑ์คะแนนและข้อกำหนด\n• ช่องทางติดต่ออาจารย์ผู้สอน",
+    en: "Hello! I'm the offline Q&A assistant for the AI Vibe Code course.\nAsk me anything covered on this website, such as:\n• What AI Vibe Coding is\n• The 6-module (12-week) syllabus\n• Tools & sample student projects\n• Grading breakdown & prerequisites\n• Instructor schedule & contact info"
+  },
+  {
+    id: "about",
+    keywords: [
+      "คืออะไร", "เกี่ยวกับวิชา", "vibe coding", "vibe code", "อธิบาย", "รูปแบบการเรียน",
+      "เหมาะกับใคร", "เหมาะสำหรับใคร", "ผลลัพธ์", "สิ่งที่ได้", "what is", "about", "overview", "outcomes", "who is"
+    ],
+    th: "AI Vibe Code คือรายวิชาเลือกแบบลงมือทำจริง (บรรยาย 30% + ปฏิบัติ 70%) เรียนรู้แนวคิด Vibe Coding โดยผู้เรียนทำหน้าที่ออกแบบและสื่อสาร Prompt อย่างเป็นระบบกับ AI เพื่อสร้าง ทดสอบ แก้บั๊ก และนำเว็บไซต์ขึ้นออนไลน์จริง\n\n• เหมาะสำหรับ: นักศึกษาทุกสาขา ผู้เริ่มต้น สายไอเดีย/ดีไซน์/ธุรกิจ\n• สิ่งที่ทำได้หลังเรียน: เขียน Prompt สร้างเว็บได้แม่นยำ อ่านและแก้โค้ด HTML/CSS/JS ร่วมกับ AI และ Deploy เว็บจริงได้",
+    en: "AI Vibe Code is a hands-on elective course (30% core concepts + 70% practice) teaching Vibe Coding — acting as designer and director to guide AI in building, testing, debugging, and deploying real websites.\n\n• Who it's for: Students from any major, beginners, designers, and makers\n• Outcomes: Structured prompting, reading/debugging HTML/CSS/JS, and deploying live sites"
+  },
+  {
+    id: "module1",
+    keywords: ["module 1", "module 01", "โมดูล 1", "โมดูล1", "สัปดาห์ 1", "สัปดาห์ที่ 1", "สัปดาห์ 2", "mindset", "ปูพื้นฐาน"],
+    th: "Module 01 (สัปดาห์ที่ 1–2): ปูพื้นฐาน AI Vibe Coding & Mindset ยุคใหม่\n• เปรียบเทียบ Vibe Coding vs Traditional Coding\n• โครงสร้างพื้นฐานเว็บ HTML, CSS, JavaScript\n• ตั้งค่าเครื่องมือและพื้นที่ทำงาน (Workspace Setup)\n• ชิ้นงานประจำบท: หน้าโปรไฟล์แนะนำตัวชิ้นแรกด้วย AI",
+    en: "Module 01 (Weeks 1–2): AI Vibe Coding Foundations & Modern Mindset\n• Vibe Coding vs. Traditional Coding\n• Essential web building blocks (HTML, CSS, JS)\n• Workspace setup\n• Deliverable: Your first AI-assisted personal profile webpage"
+  },
+  {
+    id: "module2",
+    keywords: ["module 2", "module 02", "โมดูล 2", "โมดูล2", "สัปดาห์ 3", "สัปดาห์ 4", "prompt", "พรอมต์", "wireframe"],
+    th: "Module 02 (สัปดาห์ที่ 3–4): ศิลปะการเขียน Prompt เพื่อสร้างโค้ดและโครงสร้างเว็บ\n• โครงสร้าง Prompt คุณภาพสูง (Context, Goal, Constraints, Style)\n• ร่าง Wireframe และ Specification ก่อนสั่ง AI\n• เทคนิค Iterative Prompting ปรับแก้ทีละส่วน\n• ชิ้นงานประจำบท: ชุด Prompt Blueprint และ Landing Page 1 หน้า",
+    en: "Module 02 (Weeks 3–4): Prompt Engineering for Code & Web Architecture\n• Prompt anatomy (Context, Goal, Constraints, Style)\n• Simple wireframes & specs before generating code\n• Iterative prompting to refine safely\n• Deliverable: Prompt Blueprint & 1-page Landing Website"
+  },
+  {
+    id: "module3",
+    keywords: ["module 3", "module 03", "โมดูล 3", "โมดูล3", "สัปดาห์ 5", "สัปดาห์ 6", "agent workflow", "ai ide", "cursor", "antigravity"],
+    th: "Module 03 (สัปดาห์ที่ 5–6): การใช้งาน AI Coding Tools & Agent Workflow\n• ทำงานร่วมกับ AI IDE (Antigravity, Cursor, VS Code + AI)\n• จัดระเบียบไฟล์โปรเจกต์ HTML / CSS / JS และรูปภาพ\n• พื้นฐาน Git & GitHub สำหรับบันทึกเวอร์ชัน\n• ชิ้นงานประจำบท: เว็บไซต์หลายหน้าพร้อมเก็บโค้ดบน GitHub",
+    en: "Module 03 (Weeks 5–6): AI Coding Tools & Agentic Workflow\n• Working with AI IDEs (Antigravity, Cursor, VS Code + AI)\n• Organizing HTML, CSS, JS, and assets\n• Git & GitHub version control basics\n• Deliverable: Multi-section website version-controlled on GitHub"
+  },
+  {
+    id: "module4",
+    keywords: ["module 4", "module 04", "โมดูล 4", "โมดูล4", "สัปดาห์ 7", "สัปดาห์ 8", "interactive", "prototyping", "localstorage", "responsive"],
+    th: "Module 04 (สัปดาห์ที่ 7–8): สร้าง Interactive Web App แบบ Rapid Prototyping\n• ออกแบบ UI/UX รองรับมือถือ (Responsive Design)\n• สร้างฟีเจอร์โต้ตอบ เช่น ฟอร์ม ฟิลเตอร์ กราฟ ควิซ หรือบอร์ดจัดการงาน\n• เก็บข้อมูลด้วย localStorage และ JSON\n• ชิ้นงานประจำบท: มินิเว็บแอปพลิเคชันที่ใช้งานได้จริง 1 ชิ้น",
+    en: "Module 04 (Weeks 7–8): Rapid Prototyping Interactive Web Apps\n• Responsive UI/UX for mobile, tablet, and desktop\n• Interactive features: forms, filters, quizzes, planners\n• Saving state with localStorage & JSON\n• Deliverable: 1 working interactive mini web application"
+  },
+  {
+    id: "module5",
+    keywords: ["module 5", "module 05", "โมดูล 5", "โมดูล5", "สัปดาห์ 9", "สัปดาห์ 10", "debug", "แก้บั๊ก", "devtools", "ความปลอดภัย", "refactor"],
+    th: "Module 05 (สัปดาห์ที่ 9–10): การตรวจสอบ แก้ไขบั๊ก (Debugging) และความปลอดภัยเบื้องต้น\n• ใช้ Browser DevTools อ่าน Error และส่งบริบทให้ AI แก้ไข\n• Refactor โค้ดให้อ่านง่าย โหลดเร็ว และรองรับ Accessibility\n• ข้อควรระวังเรื่อง API Key ความเป็นส่วนตัว และลิขสิทธิ์โค้ด\n• ชิ้นงานประจำบท: รายงานการตรวจแก้และปรับปรุงประสิทธิภาพเว็บ",
+    en: "Module 05 (Weeks 9–10): Debugging, Code Review & Basic Web Safety\n• Using Browser DevTools to inspect errors and guide AI fixes\n• Refactoring for readability, speed, and accessibility\n• Safety essentials: API keys, privacy, and licensing\n• Deliverable: Bug-fix & web quality improvement report"
+  },
+  {
+    id: "module6",
+    keywords: ["module 6", "module 06", "โมดูล 6", "โมดูล6", "สัปดาห์ 11", "สัปดาห์ 12", "deploy", "ขึ้นออนไลน์", "demo day", "final project"],
+    th: "Module 06 (สัปดาห์ที่ 11–12): การ Deploy ขึ้นออนไลน์ และนำเสนอ Final Project\n• Deploy เว็บฟรีด้วย GitHub Pages, Vercel หรือ Netlify\n• ตรวจ SEO พื้นฐาน การแสดงผลบนมือถือ และความเร็วเว็บ\n• Demo Day นำเสนอโปรเจกต์จบ\n• ชิ้นงานประจำบท: Final Project ออนไลน์พร้อมลิงก์ใช้งานจริง",
+    en: "Module 06 (Weeks 11–12): Online Deployment & Final Project Demo Day\n• Free deployment via GitHub Pages, Vercel, or Netlify\n• Basic SEO, mobile polish, and performance checks\n• Demo Day final presentation\n• Deliverable: Live Final Project with a public URL"
+  },
+  {
+    id: "syllabus",
+    keywords: ["แผนการเรียน", "เนื้อหา", "บทเรียน", "กี่สัปดาห์", "กี่โมดูล", "เรียนอะไร", "syllabus", "curriculum", "modules", "weeks", "duration"],
+    th: "รายวิชานี้เรียนทั้งหมด 12 สัปดาห์ แบ่งเป็น 6 โมดูลหลัก:\n1. Module 01 (สัปดาห์ 1–2): ปูพื้นฐาน AI Vibe Coding & Mindset\n2. Module 02 (สัปดาห์ 3–4): ศิลปะการเขียน Prompt สร้างเว็บ\n3. Module 03 (สัปดาห์ 5–6): AI Coding Tools & Agent Workflow\n4. Module 04 (สัปดาห์ 7–8): สร้าง Interactive Web App\n5. Module 05 (สัปดาห์ 9–10): Debugging และความปลอดภัยเบื้องต้น\n6. Module 06 (สัปดาห์ 11–12): Deploy ออนไลน์ & Final Project",
+    en: "The course runs for 12 weeks across 6 core modules:\n1. Module 01 (Weeks 1–2): AI Vibe Coding Foundations & Mindset\n2. Module 02 (Weeks 3–4): Prompt Engineering for Web Architecture\n3. Module 03 (Weeks 5–6): AI Coding Tools & Agentic Workflow\n4. Module 04 (Weeks 7–8): Rapid Prototyping Interactive Web Apps\n5. Module 05 (Weeks 9–10): Debugging, Code Review & Web Safety\n6. Module 06 (Weeks 11–12): Online Deployment & Final Project"
+  },
+  {
+    id: "tools",
+    keywords: ["เครื่องมือ", "โปรแกรม", "ภาษา", "เทคโนโลยี", "stack", "tools", "github", "vercel", "html", "css", "javascript", "gemini", "claude", "chatgpt"],
+    th: "เครื่องมือและเทคโนโลยีที่ใช้ในรายวิชา (มีแพ็กเกจฟรีทั้งหมด):\n• AI Coding Agents: Antigravity, Gemini, Claude หรือ ChatGPT\n• Web Core: HTML5 / CSS3 / JavaScript\n• Version Control: Git & GitHub\n• Deployment: GitHub Pages, Vercel หรือ Netlify",
+    en: "Tools & tech stack used in this course (all have free plans):\n• AI Coding Agents: Antigravity, Gemini, Claude, or ChatGPT\n• Web Core: HTML5 / CSS3 / JavaScript\n• Version Control: Git & GitHub\n• Deployment: GitHub Pages, Vercel, or Netlify"
+  },
+  {
+    id: "projects",
+    keywords: ["โปรเจกต์", "ผลงาน", "ชิ้นงาน", "portfolio", "พอร์ต", "pomodoro", "planner", "project", "showcase"],
+    th: "ตัวอย่างโปรเจกต์ที่ผู้เรียนจะได้สร้าง (นำไปใส่พอร์ตโฟลิโอได้จริง):\n1. Interactive Portfolio Website — เว็บแนะนำตัวพร้อมโหมดกลางวัน/กลางคืน และฟิลเตอร์ผลงาน\n2. Study Planner & Pomodoro App — เว็บแอปวางแผนอ่านหนังสือพร้อมจับเวลาและบันทึกข้อมูล\n3. Custom Micro-Web Solution — โปรเจกต์จบตามความสนใจ เช่น เว็บร้านค้าท้องถิ่น หรือแอปบันทึกรายรับ-รายจ่าย",
+    en: "Sample projects you will build (all portfolio-ready):\n1. Interactive Portfolio Website — personal site with Day/Night mode & filters\n2. Study Planner & Pomodoro App — planner with timer, checklist, and localStorage\n3. Custom Micro-Web Solution — your own capstone web app deployed live"
+  },
+  {
+    id: "assessment",
+    keywords: ["คะแนน", "เกณฑ์", "ประเมิน", "ตัดเกรด", "สัดส่วน", "ข้อกำหนด", "อุปกรณ์", "โน้ตบุ๊ก", "assessment", "grading", "score", "prerequisite", "laptop"],
+    th: "เกณฑ์การประเมินผลรวม 100%:\n• งานปฏิบัติการรายสัปดาห์ & Prompt Log: 30%\n• มินิโปรเจกต์กลางภาค (Interactive Web): 25%\n• โปรเจกต์จบ (Final Project & Demo Day): 35%\n• การมีส่วนร่วมในชั้นเรียน & Peer Review: 10%\n\nข้อกำหนดเบื้องต้น: มีโน้ตบุ๊ก (Windows/macOS) ต่อเน็ตได้ และบัญชี GitHub + AI แบบฟรี",
+    en: "Grading breakdown (100%):\n• Weekly Labs & Prompt Log: 30%\n• Midterm Mini-Project (Interactive Web): 25%\n• Final Project & Demo Day: 35%\n• Class Participation & Peer Review: 10%\n\nPrerequisites: A Windows/macOS laptop with internet and free GitHub + AI accounts."
+  },
+  {
+    id: "faq_beginner",
+    keywords: ["ไม่มีพื้นฐาน", "มือใหม่", "เริ่มจากศูนย์", "ไม่เคยเขียนโค้ด", "เรียนได้ไหม", "ยากไหม", "beginner", "no experience", "zero"],
+    th: "ไม่มีพื้นฐานการเขียนโค้ดก็เรียนได้ครับ! วิชานี้ออกแบบให้เริ่มตั้งแต่ศูนย์ ปูความเข้าใจโครงสร้างเว็บพื้นฐานควบคู่กับการใช้ AI ช่วยสร้างโค้ดทีละขั้นตอน",
+    en: "Yes! Beginners with zero coding experience are welcome. The course starts from scratch, teaching web fundamentals alongside step-by-step AI-assisted building."
+  },
+  {
+    id: "faq_cost",
+    keywords: ["เสียเงิน", "ฟรี", "ค่าใช้จ่าย", "แพ็กเกจ", "จ่ายเงิน", "ราคา", "free", "paid", "cost", "subscription", "price"],
+    th: "ไม่ต้องสมัครแพ็กเกจ AI แบบเสียเงินครับ เครื่องมือ AI และแพลตฟอร์ม Deploy ที่ใช้ในรายวิชาล้วนมีแพ็กเกจฟรีที่เพียงพอสำหรับทุกบทเรียนและโปรเจกต์จบ",
+    en: "No paid AI subscriptions are required. Every recommended AI tool and deployment platform offers a free tier sufficient for all labs and the final project."
+  },
+  {
+    id: "contact",
+    keywords: ["ติดต่อ", "อาจารย์", "ผู้สอน", "เวลาเรียน", "ตารางเรียน", "ลงทะเบียน", "อีเมล", "email", "contact", "instructor", "schedule", "register", "enroll"],
+    th: "ข้อมูลอาจารย์ผู้สอนและช่องทางติดต่อ:\n• อาจารย์ผู้สอน: อ.ผู้สอนประจำรายวิชา AI Vibe Code\n• เวลาเรียน: วันอังคาร / พฤหัสบดี 13:00 – 16:00 น.\n• อีเมลติดต่อ: aivibecode@example.edu",
+    en: "Instructor & Contact Details:\n• Instructor: AI Vibe Code Course Instructor\n• Schedule: Tue / Thu, 13:00 – 16:00\n• Email: aivibecode@example.edu"
+  },
+  {
+    id: "site_features",
+    keywords: ["ขนาดตัวอักษร", "template", "ธีม", "กลางวัน", "กลางคืน", "สลับภาษา", "ผู้เข้าชม", "วันที่", "font size", "dark mode", "theme", "visitor"],
+    th: "บนแถบด้านบนของเว็บไซต์นี้ คุณสามารถ:\n• ดูวัน เดือน ปี ปัจจุบัน และจำนวนผู้เข้าชม\n• เปลี่ยน Template ได้ 3 แบบ (พาสเทลหวานละมุน / มินิมอลคลีน / แคนดี้สดใส)\n• ปรับขนาดตัวอักษร (A- / A / A+)\n• สลับภาษา ไทย / อังกฤษ (TH / EN) และโหมดกลางวัน / กลางคืน",
+    en: "In the top bar of this website, you can:\n• View today's date and the visitor counter\n• Switch between 3 templates (Sweet Pastel / Minimal Clean / Playful Candy)\n• Adjust font size (A- / A / A+)\n• Toggle Thai / English (TH / EN) and Day / Night mode"
+  }
+];
+
+const CHAT_QUICK_QUESTIONS = {
+  th: [
+    "AI Vibe Code คืออะไร?",
+    "แผนการเรียนมีกี่โมดูล?",
+    "ไม่มีพื้นฐานเรียนได้ไหม?",
+    "ใช้เครื่องมืออะไรบ้าง?",
+    "สัดส่วนคะแนนเป็นอย่างไร?",
+    "ติดต่ออาจารย์ผู้สอน"
+  ],
+  en: [
+    "What is AI Vibe Code?",
+    "How many modules & weeks?",
+    "Can beginners join?",
+    "What tools are used?",
+    "Grading breakdown?",
+    "Instructor & schedule"
+  ]
+};
+
+const CHAT_FALLBACK = {
+  th: "ขออภัยครับ ผมสามารถตอบได้เฉพาะข้อมูลที่อยู่ในเว็บไซต์รายวิชา AI Vibe Code เท่านั้นครับ ลองเลือกคำถามแนะนำด้านล่าง หรือถามเกี่ยวกับแผนการเรียน 6 โมดูล เครื่องมือ โปรเจกต์ เกณฑ์คะแนน หรือช่องทางติดต่อได้เลยครับ",
+  en: "Sorry, I can only answer questions based on the information in this AI Vibe Code website. Try tapping a quick question below or ask about the 6-module syllabus, tools, projects, grading, or contact details!"
+};
+
+const CHAT_WELCOME = {
+  th: "สวัสดีครับ! ถามข้อมูลเกี่ยวกับรายวิชา AI Vibe Code ได้เลย (ทำงานแบบ Offline และตอบเฉพาะข้อมูลในเว็บไซต์นี้เท่านั้น)",
+  en: "Hi! Ask me anything about the AI Vibe Code course (works 100% offline using this website's information only)."
+};
+
+function initOfflineChatbot() {
+  const toggleBtn = document.getElementById("chatbotToggle");
+  const closeBtn = document.getElementById("chatbotClose");
+  const clearBtn = document.getElementById("chatbotClear");
+  const win = document.getElementById("chatbotWindow");
+  const form = document.getElementById("chatbotForm");
+  const input = document.getElementById("chatbotInput");
+  if (!toggleBtn || !win || !form || !input) return;
+
+  const setOpen = (isOpen) => {
+    win.classList.toggle("open", isOpen);
+    win.setAttribute("aria-hidden", String(!isOpen));
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      setTimeout(() => input.focus(), 120);
+    }
+  };
+
+  toggleBtn.addEventListener("click", () => {
+    setOpen(!win.classList.contains("open"));
+  });
+
+  closeBtn?.addEventListener("click", () => setOpen(false));
+
+  clearBtn?.addEventListener("click", () => {
+    resetChatConversation();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    handleUserChatQuery(text);
+    input.value = "";
+  });
+
+  resetChatConversation();
+  updateChatbotLocale();
+}
+
+function updateChatbotLocale() {
+  const input = document.getElementById("chatbotInput");
+  const quickContainer = document.getElementById("chatbotQuick");
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+
+  if (input && dict["chat.placeholder"]) {
+    input.placeholder = dict["chat.placeholder"];
+  }
+
+  if (quickContainer) {
+    quickContainer.innerHTML = "";
+    const questions = CHAT_QUICK_QUESTIONS[currentLang] || CHAT_QUICK_QUESTIONS.th;
+    questions.forEach((q) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quick-chip";
+      btn.textContent = q;
+      btn.addEventListener("click", () => handleUserChatQuery(q));
+      quickContainer.appendChild(btn);
+    });
+  }
+
+  // Update initial welcome bubble if conversation has only the welcome message
+  const messagesEl = document.getElementById("chatbotMessages");
+  if (messagesEl && messagesEl.children.length === 1 && messagesEl.firstElementChild?.dataset.welcome === "true") {
+    messagesEl.firstElementChild.textContent = CHAT_WELCOME[currentLang] || CHAT_WELCOME.th;
+  }
+}
+
+function resetChatConversation() {
+  const messagesEl = document.getElementById("chatbotMessages");
+  if (!messagesEl) return;
+  messagesEl.innerHTML = "";
+  const welcomeEl = appendChatMessage(CHAT_WELCOME[currentLang] || CHAT_WELCOME.th, "bot");
+  if (welcomeEl) welcomeEl.dataset.welcome = "true";
+}
+
+function appendChatMessage(text, role) {
+  const messagesEl = document.getElementById("chatbotMessages");
+  if (!messagesEl) return null;
+  const bubble = document.createElement("div");
+  bubble.className = `chat-msg ${role}`;
+  bubble.textContent = text;
+  messagesEl.appendChild(bubble);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return bubble;
+}
+
+function handleUserChatQuery(query) {
+  appendChatMessage(query, "user");
+  const answer = findOfflineCourseAnswer(query);
+  appendChatMessage(answer, "bot");
+}
+
+function findOfflineCourseAnswer(rawQuery) {
+  const q = rawQuery.toLowerCase().trim();
+  let bestEntry = null;
+  let bestScore = 0;
+
+  for (const entry of CHAT_KB) {
+    let score = 0;
+    for (const kw of entry.keywords) {
+      if (q.includes(kw.toLowerCase())) {
+        // Longer, more specific keyword matches get higher weight
+        score += kw.length >= 6 ? 3 : 2;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestEntry = entry;
+    }
+  }
+
+  if (bestEntry && bestScore > 0) {
+    return bestEntry[currentLang] || bestEntry.th;
+  }
+  return CHAT_FALLBACK[currentLang] || CHAT_FALLBACK.th;
 }
