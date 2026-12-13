@@ -16,7 +16,7 @@ const TRANSLATIONS = {
     "nav.projects": "ตัวอย่างโปรเจกต์",
     "nav.assessment": "การประเมินผล",
     "nav.faq": "คำถามที่พบบ่อย",
-    "nav.cta": "ลงทะเบียน / ติดต่อ",
+    "nav.cta": "ลงทะเบียนเรียน",
 
     "hero.badge": "รายวิชาเลือกทันสมัย • Hands-on Project Based",
     "hero.titlePrefix": "เปลี่ยนไอเดียให้เป็นซอฟต์แวร์จริงด้วย",
@@ -155,6 +155,26 @@ const TRANSLATIONS = {
     "contact.emailLabel": "อีเมลติดต่อ:",
     "contact.btnPrimary": "ติดต่อสอบถาม / ลงทะเบียน",
     "contact.btnTop": "กลับขึ้นด้านบน",
+    "reg.title": "ลงทะเบียนเรียนรายวิชา AI Vibe Code",
+    "reg.desc": "กรอกข้อมูลด้านล่างเพื่อลงทะเบียนเข้าร่วมเรียน ข้อมูลจะถูกบันทึกเข้าสู่ Google Sheet ของรายวิชาโดยอัตโนมัติ",
+    "reg.fullNameLabel": "ชื่อ-นามสกุล *",
+    "reg.fullNamePh": "เช่น สมชาย ใจดี",
+    "reg.studentIdLabel": "รหัสนักศึกษา / หน่วยงาน",
+    "reg.studentIdPh": "เช่น 67010001 หรือ คณะ/สาขา",
+    "reg.emailLabel": "อีเมล *",
+    "reg.phoneLabel": "เบอร์โทรศัพท์ *",
+    "reg.levelLabel": "ระดับพื้นฐานการเขียนโค้ด",
+    "reg.level1": "ไม่มีพื้นฐานเลย (Beginner)",
+    "reg.level2": "มีพื้นฐาน HTML/CSS บ้าง (Basic)",
+    "reg.level3": "เขียนโค้ดได้บ้างแล้ว (Intermediate)",
+    "reg.goalLabel": "สิ่งที่อยากสร้างหรือคาดหวังจากวิชานี้",
+    "reg.goalPh": "เช่น อยากสร้างเว็บพอร์ตโฟลิโอ หรือเว็บแอปช่วยจัดการงาน...",
+    "reg.submit": "ส่งข้อมูลลงทะเบียน",
+    "reg.submitting": "กำลังบันทึกข้อมูล...",
+    "reg.sheetNote": "บันทึกอัตโนมัติลง Google Sheet",
+    "reg.successSheet": "ลงทะเบียนสำเร็จ! ข้อมูลของคุณถูกส่งไปบันทึกยัง Google Sheet เรียบร้อยแล้วครับ",
+    "reg.successLocalOnly": "บันทึกข้อมูลลงเครื่องเรียบร้อยแล้ว — กรุณานำ Web App URL จาก Google Apps Script มาใส่ใน script.js เพื่อให้ส่งเข้า Google Sheet (1frwac...IYIc) อัตโนมัติครับ",
+    "reg.error": "เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองใหม่อีกครั้งครับ",
     "qr.title": "สแกนเข้าสู่เว็บไซต์",
     "qr.subtitle": "เปิดดูบนสมาร์ตโฟนได้ทันที",
     "qr.copy": "คัดลอกลิงก์เว็บ",
@@ -183,7 +203,7 @@ const TRANSLATIONS = {
     "nav.projects": "Projects",
     "nav.assessment": "Assessment",
     "nav.faq": "FAQ",
-    "nav.cta": "Enroll / Contact",
+    "nav.cta": "Register Now",
 
     "hero.badge": "Modern Elective Course • Hands-on Project Based",
     "hero.titlePrefix": "Turn Your Ideas into Real Software with",
@@ -322,6 +342,26 @@ const TRANSLATIONS = {
     "contact.emailLabel": "Email:",
     "contact.btnPrimary": "Inquire / Register",
     "contact.btnTop": "Back to Top",
+    "reg.title": "Register for AI Vibe Code",
+    "reg.desc": "Fill out the form below to enroll. Your registration is automatically saved to the course Google Sheet.",
+    "reg.fullNameLabel": "Full Name *",
+    "reg.fullNamePh": "e.g., Alex Rivera",
+    "reg.studentIdLabel": "Student ID / Organization",
+    "reg.studentIdPh": "e.g., 67010001 or Department",
+    "reg.emailLabel": "Email *",
+    "reg.phoneLabel": "Phone Number *",
+    "reg.levelLabel": "Coding Experience Level",
+    "reg.level1": "No prior experience (Beginner)",
+    "reg.level2": "Some HTML/CSS basics (Basic)",
+    "reg.level3": "Comfortable coding (Intermediate)",
+    "reg.goalLabel": "What would you like to build in this course?",
+    "reg.goalPh": "e.g., A personal portfolio or a productivity web app...",
+    "reg.submit": "Submit Registration",
+    "reg.submitting": "Saving...",
+    "reg.sheetNote": "Auto-saves to Google Sheet",
+    "reg.successSheet": "Registration successful! Your details have been saved to the Google Sheet.",
+    "reg.successLocalOnly": "Saved locally in your browser — deploy google-apps-script.gs and paste your Web App URL into script.js to sync automatically with Google Sheet (1frwac...IYIc).",
+    "reg.error": "Something went wrong while submitting. Please try again.",
     "qr.title": "Scan to Open Website",
     "qr.subtitle": "Instant access on mobile",
     "qr.copy": "Copy Website URL",
@@ -401,6 +441,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initActiveNavHighlight();
   initOfflineChatbot();
   initQrCopyButton();
+  initRegistrationForm();
 });
 
 /* 1. Language Switcher (TH / EN) */
@@ -447,6 +488,7 @@ function applyLanguage() {
   renderPrompt(currentPromptKey);
   updateSyllabusToggleLabel();
   updateChatbotLocale();
+  updateRegistrationPlaceholders();
 }
 
 /* 1.5 Live Date Display (Thai Buddhist Era / English Gregorian) */
@@ -984,5 +1026,89 @@ function initQrCopyButton() {
     setTimeout(() => {
       btn.textContent = (TRANSLATIONS[currentLang] || TRANSLATIONS.th)["qr.copy"];
     }, 1800);
+  });
+}
+
+/* ==========================================================================
+   10. Course Registration Form -> Google Sheets (Apps Script Web App)
+   Target Spreadsheet ID: 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc
+   ========================================================================== */
+const GOOGLE_SHEET_ID = "1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc";
+// นำ Web App URL ที่ได้จากการ Deploy ไฟล์ google-apps-script.gs มาวางตรงนี้:
+const GOOGLE_APPS_SCRIPT_URL = "";
+
+function updateRegistrationPlaceholders() {
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+  const fullName = document.getElementById("regFullName");
+  const studentId = document.getElementById("regStudentId");
+  const goal = document.getElementById("regGoal");
+  if (fullName && dict["reg.fullNamePh"]) fullName.placeholder = dict["reg.fullNamePh"];
+  if (studentId && dict["reg.studentIdPh"]) studentId.placeholder = dict["reg.studentIdPh"];
+  if (goal && dict["reg.goalPh"]) goal.placeholder = dict["reg.goalPh"];
+}
+
+function initRegistrationForm() {
+  const form = document.getElementById("registrationForm");
+  const submitBtn = document.getElementById("regSubmitBtn");
+  const statusEl = document.getElementById("regStatus");
+  if (!form || !submitBtn || !statusEl) return;
+
+  updateRegistrationPlaceholders();
+
+  const showStatus = (message, type) => {
+    statusEl.textContent = message;
+    statusEl.className = `form-status ${type}`;
+    statusEl.hidden = false;
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+
+    const payload = {
+      fullName: form.fullName.value.trim(),
+      studentId: form.studentId.value.trim(),
+      email: form.email.value.trim(),
+      phone: form.phone.value.trim(),
+      level: form.level.value,
+      goal: form.goal.value.trim(),
+      lang: currentLang,
+      spreadsheetId: GOOGLE_SHEET_ID,
+      submittedAt: new Date().toISOString()
+    };
+
+    // Save a local backup in browser localStorage
+    try {
+      const existing = JSON.parse(localStorage.getItem("ai-vibe-registrations") || "[]");
+      existing.push(payload);
+      localStorage.setItem("ai-vibe-registrations", JSON.stringify(existing));
+    } catch {
+      // Ignore storage quota errors
+    }
+
+    if (!GOOGLE_APPS_SCRIPT_URL) {
+      showStatus(dict["reg.successLocalOnly"], "warning");
+      form.reset();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = dict["reg.submitting"];
+
+    try {
+      const formBody = new URLSearchParams(payload);
+      await fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: formBody
+      });
+      showStatus(dict["reg.successSheet"], "success");
+      form.reset();
+    } catch {
+      showStatus(dict["reg.error"], "error");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = (TRANSLATIONS[currentLang] || TRANSLATIONS.th)["reg.submit"];
+    }
   });
 }

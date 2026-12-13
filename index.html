@@ -85,7 +85,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a href="#contact" class="btn btn-primary btn-sm" data-i18n="nav.cta">ลงทะเบียน / ติดต่อ</a>
+        <a href="#register" class="btn btn-primary btn-sm" data-i18n="nav.cta">ลงทะเบียนเรียน</a>
 
         <button class="hamburger" id="menuToggle" type="button" aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="navLinks">
           <span></span>
@@ -610,8 +610,102 @@
       </div>
     </section>
 
+    <!-- Registration Section (Auto-saves to Google Sheets) -->
+    <section class="section" id="register">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">COURSE REGISTRATION</span>
+          <h2 data-i18n="reg.title">ลงทะเบียนเรียนรายวิชา AI Vibe Code</h2>
+          <p data-i18n="reg.desc">กรอกข้อมูลด้านล่างเพื่อลงทะเบียนเข้าร่วมเรียน ข้อมูลจะถูกบันทึกเข้าสู่ Google Sheet ของรายวิชาโดยอัตโนมัติ</p>
+        </div>
+
+        <div class="register-card reveal">
+          <form class="register-form" id="registrationForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="regFullName" data-i18n="reg.fullNameLabel">ชื่อ-นามสกุล *</label>
+                <input
+                  id="regFullName"
+                  name="fullName"
+                  type="text"
+                  required
+                  placeholder="เช่น สมชาย ใจดี"
+                  autocomplete="name"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="regStudentId" data-i18n="reg.studentIdLabel">รหัสนักศึกษา / หน่วยงาน</label>
+                <input
+                  id="regStudentId"
+                  name="studentId"
+                  type="text"
+                  placeholder="เช่น 67010001 หรือ คณะ/สาขา"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="regEmail" data-i18n="reg.emailLabel">อีเมล *</label>
+                <input
+                  id="regEmail"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="name@example.com"
+                  autocomplete="email"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="regPhone" data-i18n="reg.phoneLabel">เบอร์โทรศัพท์ *</label>
+                <input
+                  id="regPhone"
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder="08x-xxx-xxxx"
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="form-field form-field-full">
+                <label for="regLevel" data-i18n="reg.levelLabel">ระดับพื้นฐานการเขียนโค้ด</label>
+                <select id="regLevel" name="level">
+                  <option value="ไม่มีพื้นฐาน (Beginner)" data-i18n="reg.level1">ไม่มีพื้นฐานเลย (Beginner)</option>
+                  <option value="มีพื้นฐานบ้าง (Basic)" data-i18n="reg.level2">มีพื้นฐาน HTML/CSS บ้าง (Basic)</option>
+                  <option value="เขียนโค้ดได้ (Intermediate)" data-i18n="reg.level3">เขียนโค้ดได้บ้างแล้ว (Intermediate)</option>
+                </select>
+              </div>
+
+              <div class="form-field form-field-full">
+                <label for="regGoal" data-i18n="reg.goalLabel">สิ่งที่อยากสร้างหรือคาดหวังจากวิชานี้</label>
+                <textarea
+                  id="regGoal"
+                  name="goal"
+                  rows="3"
+                  placeholder="เช่น อยากสร้างเว็บพอร์ตโฟลิโอ หรือเว็บแอปช่วยจัดการงาน..."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="register-actions">
+              <button class="btn btn-primary btn-lg" id="regSubmitBtn" type="submit" data-i18n="reg.submit">
+                ส่งข้อมูลลงทะเบียน
+              </button>
+              <span class="sheet-badge" title="Google Sheet ID: 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc">
+                <span aria-hidden="true">📊</span>
+                <span data-i18n="reg.sheetNote">บันทึกอัตโนมัติลง Google Sheet</span>
+              </span>
+            </div>
+
+            <div class="form-status" id="regStatus" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- Instructor & Contact CTA -->
-    <section class="section" id="contact">
+    <section class="section section-alt" id="contact">
       <div class="container">
         <div class="cta-box reveal">
           <div class="cta-info">
