@@ -1,11 +1,12 @@
 /**
- * Google Apps Script — AI Vibe Code Registration, Quiz Scores & Chatbot Logs
+ * Google Apps Script — AI Vibe Code: Registration, Quiz Scores, ChatLogs & MenuLogs
  * Target Google Sheet ID: 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc
  *
- * รองรับการบันทึก 3 แท็บอัตโนมัติในไฟล์ Google Sheet เดียวกัน:
+ * รองรับการบันทึก 4 แท็บอัตโนมัติในไฟล์ Google Sheet เดียวกัน:
  * 1. แท็บ "Registrations" — ข้อมูลลงทะเบียนเรียน
  * 2. แท็บ "QuizScores"    — คะแนนแบบทดสอบความรู้รายโมดูล (5 ข้อ/หัวข้อ)
  * 3. แท็บ "ChatLogs"      — บันทึกคำถามและคำตอบของแชตบอท
+ * 4. แท็บ "MenuLogs"      — บันทึก Logfile การคลิกเมนูหลักทั้ง 7 เมนูทุกครั้ง
  *
  * วิธีอัปเดตโค้ดเดิม (ใช้ Web App URL เดิมได้ทันที):
  * 1. เปิด Extensions -> Apps Script ใน Google Sheet
@@ -18,6 +19,7 @@ const SPREADSHEET_ID = "1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc";
 const REGISTRATION_SHEET = "Registrations";
 const QUIZ_SHEET = "QuizScores";
 const CHAT_SHEET = "ChatLogs";
+const MENU_SHEET = "MenuLogs";
 
 function doPost(e) {
   try {
@@ -93,6 +95,41 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    if (data.type === "menu_log") {
+      let sheet = ss.getSheetByName(MENU_SHEET);
+      if (!sheet) sheet = ss.insertSheet(MENU_SHEET);
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow([
+          "Timestamp",
+          "Learner Name",
+          "Menu Key",
+          "Menu Label",
+          "Target Section",
+          "Device",
+          "Language",
+          "Theme",
+          "Template"
+        ]);
+        sheet.getRange(1, 1, 1, 9).setFontWeight("bold");
+      }
+
+      sheet.appendRow([
+        now,
+        data.learnerName || "Guest",
+        data.menuKey || "",
+        data.menuLabel || "",
+        data.target || "",
+        data.device || "",
+        data.lang || "th",
+        data.theme || "light",
+        data.template || "pastel"
+      ]);
+
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: "success", type: "menu_log", timestamp: now }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     // Default: Course Registration
     let sheet = ss.getSheetByName(REGISTRATION_SHEET);
     if (!sheet) sheet = ss.insertSheet(REGISTRATION_SHEET);
@@ -135,9 +172,9 @@ function doGet() {
   return ContentService
     .createTextOutput(JSON.stringify({
       status: "ok",
-      service: "AI Vibe Code Registration, Quiz & ChatLogs API",
+      service: "AI Vibe Code Registration, Quiz, ChatLogs & MenuLogs API",
       spreadsheetId: SPREADSHEET_ID,
-      sheets: [REGISTRATION_SHEET, QUIZ_SHEET, CHAT_SHEET]
+      sheets: [REGISTRATION_SHEET, QUIZ_SHEET, CHAT_SHEET, MENU_SHEET]
     }))
     .setMimeType(ContentService.MimeType.JSON);
 }

@@ -477,6 +477,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initQrCopyButton();
   initRegistrationForm();
   initKnowledgeQuiz();
+  initMenuClickLogger();
 });
 
 /* 1. Language Switcher (TH / EN) */
@@ -2201,4 +2202,67 @@ async function handleQuizSubmit(e) {
   }
 
   renderQuizUI();
+}
+
+/* ==========================================================================
+   12. Main Menu Click Logger (All 7 Main Menu Items -> Google Sheet MenuLogs)
+   ========================================================================== */
+function initMenuClickLogger() {
+  const menuLinks = document.querySelectorAll("#navLinks a");
+  if (menuLinks.length === 0) return;
+
+  menuLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      const menuKey = link.getAttribute("data-i18n") || "";
+      const menuLabel = link.textContent.trim();
+      const target = link.getAttribute("href") || "";
+      const device = window.innerWidth <= 768 ? "Mobile" : "Desktop";
+      const theme = document.documentElement.getAttribute("data-theme") || "light";
+      const template = document.documentElement.getAttribute("data-template") || "pastel";
+
+      let learnerName = "Guest";
+      try {
+        learnerName = localStorage.getItem("ai-vibe-learner-name") || "Guest";
+        const logs = JSON.parse(localStorage.getItem("ai-vibe-menu-logs") || "[]");
+        logs.push({
+          timestamp: new Date().toISOString(),
+          learnerName,
+          menuKey,
+          menuLabel,
+          target,
+          device,
+          lang: currentLang,
+          theme,
+          template
+        });
+        localStorage.setItem("ai-vibe-menu-logs", JSON.stringify(logs.slice(-200)));
+      } catch {
+        // Ignore storage errors
+      }
+
+      if (!GOOGLE_APPS_SCRIPT_URL) return;
+
+      const payload = new URLSearchParams({
+        type: "menu_log",
+        learnerName,
+        menuKey,
+        menuLabel,
+        target,
+        device,
+        lang: currentLang,
+        theme,
+        template,
+        spreadsheetId: GOOGLE_SHEET_ID
+      });
+
+      fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        body: payload
+      }).catch(() => {
+        // Silently ignore if offline
+      });
+    });
+  });
 }
