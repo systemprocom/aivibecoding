@@ -12,6 +12,7 @@ const TRANSLATIONS = {
     "theme.night": "กลางคืน",
     "nav.about": "เกี่ยวกับวิชา",
     "nav.syllabus": "แผนการเรียน",
+    "nav.quiz": "แบบทดสอบ",
     "nav.tools": "เครื่องมือ",
     "nav.projects": "ตัวอย่างโปรเจกต์",
     "nav.assessment": "การประเมินผล",
@@ -61,6 +62,22 @@ const TRANSLATIONS = {
     "syllabus.expandAll": "เปิดดูทุกโมดูล",
     "syllabus.collapseAll": "ปิดทุกโมดูล",
     "syllabus.deliverableLabel": "ชิ้นงานประจำบท:",
+    "syllabus.takeQuiz": "ทำแบบทดสอบบทนี้ (5 ข้อ) →",
+
+    "quiz.title": "แบบทดสอบความรู้ประจำหัวข้อ (บทละ 5 ข้อ)",
+    "quiz.desc": "เลือกหัวข้อที่ต้องการทดสอบ ตอบครบทั้ง 5 ข้อเพื่อดูคะแนนทันที พร้อมบันทึกผลคะแนนลง Google Sheet อัตโนมัติ",
+    "quiz.nameLabel": "ชื่อ-นามสกุลผู้ทำแบบทดสอบ *",
+    "quiz.namePh": "เช่น สมชาย ใจดี",
+    "quiz.idLabel": "รหัสนักศึกษา / อีเมล",
+    "quiz.idPh": "เช่น 67010001 หรือ name@example.com",
+    "quiz.submit": "ส่งคำตอบและบันทึกคะแนน",
+    "quiz.submitting": "กำลังตรวจและบันทึกคะแนน...",
+    "quiz.retry": "ทำแบบทดสอบบทนี้อีกครั้ง",
+    "quiz.sheetNote": "บันทึกคะแนนลงชีต QuizScores อัตโนมัติ",
+    "quiz.needName": "กรุณากรอกชื่อ-นามสกุลผู้ทำแบบทดสอบก่อนส่งคำตอบครับ",
+    "quiz.needAll": "กรุณาตอบให้ครบทั้ง 5 ข้อก่อนส่งคำตอบครับ",
+    "quiz.savedSheet": "บันทึกคะแนนลง Google Sheet (แท็บ QuizScores) เรียบร้อยแล้ว!",
+    "quiz.savedError": "ตรวจคะแนนแล้ว แต่ส่งข้อมูลไปชีตไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
 
     "m1.tag": "Module 01 • สัปดาห์ที่ 1–2",
     "m1.title": "ปูพื้นฐาน AI Vibe Coding & Mindset ยุคใหม่",
@@ -199,6 +216,7 @@ const TRANSLATIONS = {
     "theme.night": "Night",
     "nav.about": "About",
     "nav.syllabus": "Syllabus",
+    "nav.quiz": "Quizzes",
     "nav.tools": "Tools",
     "nav.projects": "Projects",
     "nav.assessment": "Assessment",
@@ -248,6 +266,22 @@ const TRANSLATIONS = {
     "syllabus.expandAll": "Expand All",
     "syllabus.collapseAll": "Collapse All",
     "syllabus.deliverableLabel": "Module Deliverable:",
+    "syllabus.takeQuiz": "Take Module Quiz (5 Qs) →",
+
+    "quiz.title": "Topic Knowledge Quizzes (5 Questions Each)",
+    "quiz.desc": "Pick a module, answer all 5 questions to see your score immediately, and automatically save your result to the Google Sheet.",
+    "quiz.nameLabel": "Learner Full Name *",
+    "quiz.namePh": "e.g., Alex Rivera",
+    "quiz.idLabel": "Student ID / Email",
+    "quiz.idPh": "e.g., 67010001 or name@example.com",
+    "quiz.submit": "Submit Answers & Save Score",
+    "quiz.submitting": "Grading & saving score...",
+    "quiz.retry": "Retry This Module Quiz",
+    "quiz.sheetNote": "Auto-saves score to QuizScores sheet",
+    "quiz.needName": "Please enter your name before submitting the quiz.",
+    "quiz.needAll": "Please answer all 5 questions before submitting.",
+    "quiz.savedSheet": "Your score has been saved to the Google Sheet (QuizScores tab)!",
+    "quiz.savedError": "Score graded, but saving to Google Sheet failed. Please try again.",
 
     "m1.tag": "Module 01 • Weeks 1–2",
     "m1.title": "AI Vibe Coding Foundations & Modern Mindset",
@@ -442,6 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initOfflineChatbot();
   initQrCopyButton();
   initRegistrationForm();
+  initKnowledgeQuiz();
 });
 
 /* 1. Language Switcher (TH / EN) */
@@ -489,6 +524,7 @@ function applyLanguage() {
   updateSyllabusToggleLabel();
   updateChatbotLocale();
   updateRegistrationPlaceholders();
+  renderQuizUI();
 }
 
 /* 1.5 Live Date Display (Thai Buddhist Era / English Gregorian) */
@@ -1081,6 +1117,12 @@ function initRegistrationForm() {
       const existing = JSON.parse(localStorage.getItem("ai-vibe-registrations") || "[]");
       existing.push(payload);
       localStorage.setItem("ai-vibe-registrations", JSON.stringify(existing));
+      localStorage.setItem("ai-vibe-learner-name", payload.fullName);
+      localStorage.setItem("ai-vibe-learner-id", payload.studentId || payload.email);
+      const qName = document.getElementById("quizLearnerName");
+      const qId = document.getElementById("quizLearnerId");
+      if (qName && !qName.value) qName.value = payload.fullName;
+      if (qId && !qId.value) qId.value = payload.studentId || payload.email;
     } catch {
       // Ignore storage quota errors
     }
@@ -1125,4 +1167,990 @@ function initRegistrationForm() {
       submitBtn.textContent = (TRANSLATIONS[currentLang] || TRANSLATIONS.th)["reg.submit"];
     }
   });
+}
+
+/* ==========================================================================
+   11. Module Knowledge Quizzes (6 Modules x 5 Questions -> Google Sheet)
+   ========================================================================== */
+const QUIZ_BANK = [
+  {
+    id: "m1",
+    tag: { th: "Module 01", en: "Module 01" },
+    title: {
+      th: "ปูพื้นฐาน AI Vibe Coding & Mindset ยุคใหม่",
+      en: "AI Vibe Coding Foundations & Modern Mindset"
+    },
+    questions: {
+      th: [
+        {
+          q: "บทบาทหลักของผู้เรียนในแนวคิด AI Vibe Coding คือข้อใด?",
+          options: [
+            "ท่องจำคำสั่งโค้ดทุกบรรทัดโดยไม่ใช้เครื่องมือช่วย",
+            "เป็นผู้ออกแบบ กำกับทิศทาง สื่อสาร Prompt และตรวจสอบคุณภาพงานร่วมกับ AI",
+            "คัดลอกโค้ดจาก AI โดยไม่ต้องทดสอบหรืออ่านทำความเข้าใจ",
+            "เขียนเฉพาะเอกสารโดยไม่สร้างเว็บไซต์จริง"
+          ],
+          answer: 1,
+          explain: "Vibe Coding เน้นให้มนุษย์เป็นผู้กำกับทิศทาง ออกแบบโจทย์ และตรวจคุณภาพงานที่ AI สร้างขึ้น"
+        },
+        {
+          q: "ไฟล์หลักที่ใช้กำหนดโครงสร้างเนื้อหาของหน้าเว็บไซต์คือภาษาใด?",
+          options: ["HTML", "CSS", "SQL", "PNG"],
+          answer: 0,
+          explain: "HTML ใช้กำหนดโครงสร้างเนื้อหา เช่น หัวข้อ ย่อหน้า รูปภาพ และฟอร์ม"
+        },
+        {
+          q: "CSS มีหน้าที่หลักอะไรในการพัฒนาเว็บไซต์?",
+          options: [
+            "จัดการฐานข้อมูลบนเซิร์ฟเวอร์",
+            "กำหนดสีสัน ฟอนต์ การจัดวาง Layout และความสวยงามของหน้าเว็บ",
+            "ส่งอีเมลอัตโนมัติ",
+            "บีบอัดไฟล์วิดีโอ"
+          ],
+          answer: 1,
+          explain: "CSS ใช้ตกแต่งสไตล์ สี ฟอนต์ และจัดวางหน้าเว็บให้รองรับทุกขนาดจอ"
+        },
+        {
+          q: "สัดส่วนรูปแบบการเรียนการสอนของรายวิชา AI Vibe Code คือข้อใด?",
+          options: [
+            "บรรยาย 100% ไม่มีงานปฏิบัติ",
+            "บรรยาย 70% + ปฏิบัติ 30%",
+            "บรรยายแนวคิดสำคัญ 30% + ปฏิบัติการจริง 70%",
+            "สอบข้อเขียนอย่างเดียว"
+          ],
+          answer: 2,
+          explain: "วิชานี้เน้นลงมือทำจริง 70% ควบคู่แนวคิดสำคัญ 30%"
+        },
+        {
+          q: "ชิ้นงานประจำบทของ Module 01 คือข้อใด?",
+          options: [
+            "ระบบธนาคารออนไลน์",
+            "หน้าโปรไฟล์แนะนำตัวชิ้นแรกด้วย AI",
+            "เกม 3 มิติเต็มรูปแบบ",
+            "แอปมือถือบน iOS Store"
+          ],
+          answer: 1,
+          explain: "Module 01 เริ่มต้นด้วยการสร้างหน้าโปรไฟล์แนะนำตัวชิ้นแรกด้วย AI"
+        }
+      ],
+      en: [
+        {
+          q: "What is the learner's primary role in AI Vibe Coding?",
+          options: [
+            "Memorizing every syntax line without tools",
+            "Acting as designer and director: prompting clearly and reviewing AI output",
+            "Blindly copy-pasting code without testing",
+            "Writing essays without building websites"
+          ],
+          answer: 1,
+          explain: "Vibe Coding focuses on guiding AI with clear intent while verifying structure and quality."
+        },
+        {
+          q: "Which core web language defines the structure and content of a webpage?",
+          options: ["HTML", "CSS", "SQL", "JPG"],
+          answer: 0,
+          explain: "HTML defines headings, paragraphs, links, images, and forms."
+        },
+        {
+          q: "What is the primary job of CSS on a website?",
+          options: [
+            "Managing server databases",
+            "Styling colors, fonts, layouts, and responsive design",
+            "Sending automated emails",
+            "Recording audio"
+          ],
+          answer: 1,
+          explain: "CSS controls visual styling, colors, typography, and responsive layouts."
+        },
+        {
+          q: "What is the teaching format of the AI Vibe Code course?",
+          options: [
+            "100% lecture with no labs",
+            "70% lecture + 30% practice",
+            "30% core concepts + 70% hands-on practice",
+            "Written exams only"
+          ],
+          answer: 2,
+          explain: "The course emphasizes 70% hands-on studio practice alongside 30% core concepts."
+        },
+        {
+          q: "What is the Module 01 deliverable?",
+          options: [
+            "A banking platform",
+            "Your first AI-assisted personal profile webpage",
+            "A 3D multiplayer game",
+            "A native iOS app"
+          ],
+          answer: 1,
+          explain: "Module 01 concludes with building your first personal profile page using AI."
+        }
+      ]
+    }
+  },
+  {
+    id: "m2",
+    tag: { th: "Module 02", en: "Module 02" },
+    title: {
+      th: "ศิลปะการเขียน Prompt เพื่อสร้างโค้ดและโครงสร้างเว็บ",
+      en: "Prompt Engineering for Code & Web Architecture"
+    },
+    questions: {
+      th: [
+        {
+          q: "องค์ประกอบของ Prompt คุณภาพสูงที่เรียนใน Module 02 ได้แก่ข้อใด?",
+          options: [
+            "Context, Goal, Constraints, Style",
+            "พิมพ์คำสั้นๆ คำเดียวแล้วให้ AI เดาเอง",
+            "ใส่เฉพาะชื่อไฟล์โดยไม่บอกรายละเอียด",
+            "เขียนด้วยตัวพิมพ์ใหญ่ทั้งหมด"
+          ],
+          answer: 0,
+          explain: "การระบุบริบท เป้าหมาย เงื่อนไข และสไตล์ช่วยให้ AI สร้างโค้ดได้ตรงจุดมากขึ้น"
+        },
+        {
+          q: "ก่อนสั่งให้ AI เขียนโค้ด ควรทำสิ่งใดก่อนเพื่อลดความผิดพลาด?",
+          options: [
+            "อัปโหลดขึ้นเว็บทันที",
+            "ร่าง Wireframe และ Specification (โครงสร้างเนื้อหาและฟีเจอร์)",
+            "ลบไฟล์ CSS ออกทั้งหมด",
+            "เปลี่ยนเบราว์เซอร์ใหม่ทุกครั้ง"
+          ],
+          answer: 1,
+          explain: "การร่างโครงสร้างก่อนช่วยให้เห็นภาพรวมและสั่งงาน AI ได้เป็นระบบ"
+        },
+        {
+          q: "เทคนิค Iterative Prompting คืออะไร?",
+          options: [
+            "สั่งสร้างระบบทั้งหมด 50 หน้าในคำสั่งเดียว",
+            "ค่อยๆ สั่งปรับแก้และเพิ่มฟีเจอร์ทีละส่วน พร้อมตรวจสอบผลลัพธ์",
+            "ลบโปรเจกต์ทิ้งแล้วเริ่มใหม่ทุกชั่วโมง",
+            "ใช้ Prompt เดิมซ้ำโดยไม่เปลี่ยนข้อความ"
+          ],
+          answer: 1,
+          explain: "Iterative Prompting ช่วยลดโอกาสที่โค้ดส่วนอื่นจะพังและตรวจสอบง่าย"
+        },
+        {
+          q: "ข้อใดคือตัวอย่าง Prompt ที่ดีสำหรับการสร้างหน้าเว็บ?",
+          options: [
+            "ทำเว็บให้หน่อย",
+            "สร้าง Landing Page รายวิชา โทนสีพาสเทล มี Navbar, Hero, แผนการเรียน และรองรับมือถือ",
+            "ขอโค้ดสวยๆ",
+            "HTML ด่วน"
+          ],
+          answer: 1,
+          explain: "Prompt ที่ดีต้องระบุประเภทเว็บ โทนสี โครงสร้างส่วนประกอบ และเงื่อนไขการแสดงผล"
+        },
+        {
+          q: "ชิ้นงานประจำบทของ Module 02 คือข้อใด?",
+          options: [
+            "ชุด Prompt Blueprint และ Landing Page 1 หน้า",
+            "รายงานการเงินประจำปี",
+            "ระบบจัดการคลังสินค้า",
+            "ฐานข้อมูล MySQL"
+          ],
+          answer: 0,
+          explain: "Module 02 เน้นการสร้าง Prompt Blueprint และ Landing Page 1 หน้า"
+        }
+      ],
+      en: [
+        {
+          q: "Which elements make up a high-impact Prompt in Module 02?",
+          options: [
+            "Context, Goal, Constraints, Style",
+            "A single vague word",
+            "Only a filename with no instructions",
+            "Writing everything in ALL CAPS"
+          ],
+          answer: 0,
+          explain: "Giving context, goals, constraints, and style guides AI to accurate results."
+        },
+        {
+          q: "What should you draft before asking AI to generate code?",
+          options: [
+            "Deploy immediately",
+            "A simple Wireframe and Specification",
+            "Delete all CSS files",
+            "Reinstall your browser"
+          ],
+          answer: 1,
+          explain: "Drafting a wireframe and spec clarifies requirements before coding."
+        },
+        {
+          q: "What is Iterative Prompting?",
+          options: [
+            "Asking for 50 pages in one giant prompt",
+            "Refining and adding features step by step while verifying each change",
+            "Deleting the project every hour",
+            "Repeating the exact same prompt unchanged"
+          ],
+          answer: 1,
+          explain: "Step-by-step iteration prevents breaking working parts and simplifies testing."
+        },
+        {
+          q: "Which prompt is most effective for building a webpage?",
+          options: [
+            "Make a website",
+            "Build a pastel course Landing Page with Navbar, Hero, Syllabus, and mobile layout",
+            "Give me pretty code",
+            "HTML fast"
+          ],
+          answer: 1,
+          explain: "Clear goals, visual tone, sections, and responsiveness produce far better output."
+        },
+        {
+          q: "What is the Module 02 deliverable?",
+          options: [
+            "Reusable Prompt Blueprint & 1-page Landing Website",
+            "Annual accounting ledger",
+            "Warehouse ERP system",
+            "A MySQL cluster"
+          ],
+          answer: 0,
+          explain: "Module 02 produces a Prompt Blueprint and a 1-page Landing Website."
+        }
+      ]
+    }
+  },
+  {
+    id: "m3",
+    tag: { th: "Module 03", en: "Module 03" },
+    title: {
+      th: "การใช้งาน AI Coding Tools & Agent Workflow",
+      en: "AI Coding Tools & Agentic Workflow"
+    },
+    questions: {
+      th: [
+        {
+          q: "เครื่องมือใดต่อไปนี้จัดเป็น AI IDE / AI Coding Agent ที่แนะนำในรายวิชา?",
+          options: ["Antigravity / Cursor / VS Code + AI", "Microsoft Paint", "Calculator", "Notepad เท่านั้น"],
+          answer: 0,
+          explain: "AI IDE อย่าง Antigravity, Cursor หรือ VS Code + AI ช่วยทำงานหลายไฟล์พร้อมกันได้"
+        },
+        {
+          q: "เหตุใดจึงควรแยกไฟล์ index.html, styles.css และ script.js ออกจากกัน?",
+          options: [
+            "เพื่อให้ไฟล์มีขนาดใหญ่ขึ้น",
+            "เพื่อจัดระเบียบโค้ดให้ดูแล แก้ไข และสั่ง AI ปรับแต่งได้ง่าย",
+            "เพราะเบราว์เซอร์เปิดไฟล์เดียวไม่ได้",
+            "เพื่อไม่ให้ผู้อื่นอ่านได้"
+          ],
+          answer: 1,
+          explain: "การแยกโครงสร้าง สไตล์ และการทำงานช่วยให้โปรเจกต์เป็นระเบียบและแก้เฉพาะจุดได้ง่าย"
+        },
+        {
+          q: "Git และ GitHub มีประโยชน์สำคัญอย่างไรในการทำ Vibe Coding?",
+          options: [
+            "ใช้ตกแต่งภาพถ่าย",
+            "บันทึกประวัติเวอร์ชันโค้ดและย้อนกลับได้ทันทีหากทดลองแล้วโค้ดพัง",
+            "ใช้เพิ่มความเร็วอินเทอร์เน็ต",
+            "ใช้แทนเว็บเบราว์เซอร์"
+          ],
+          answer: 1,
+          explain: "Git/GitHub เป็นระบบ Version Control ที่ช่วยให้ทดลองฟีเจอร์ใหม่ได้อย่างปลอดภัย"
+        },
+        {
+          q: "คำสั่ง Git พื้นฐานใดที่ใช้ส่งโค้ดจากเครื่องขึ้นไปยัง GitHub?",
+          options: ["git push", "git delete", "git sleep", "git print"],
+          answer: 0,
+          explain: "คำสั่ง git push ใช้ส่ง commit จากเครื่องไปยังคลังโค้ดบน GitHub"
+        },
+        {
+          q: "ไฟล์รูปภาพประกอบของเว็บไซต์ควรจัดเก็บไว้อย่างไร?",
+          options: [
+            "เก็บแยกในโฟลเดอร์ images/ ภายในโปรเจกต์อย่างเป็นระเบียบ",
+            "วางกระจัดกระจายบน Desktop นอกโปรเจกต์",
+            "เก็บไว้ในถังขยะ (Recycle Bin)",
+            "ไม่ต้องใส่ไฟล์รูปในคลังโค้ด"
+          ],
+          answer: 0,
+          explain: "การเก็บในโฟลเดอร์ images/ ภายในโปรเจกต์ช่วยให้ลิงก์ภาพใช้งานได้ทั้งในเครื่องและบนเว็บจริง"
+        }
+      ],
+      en: [
+        {
+          q: "Which tools are recommended AI IDEs / Coding Agents in this course?",
+          options: ["Antigravity / Cursor / VS Code + AI", "MS Paint", "Calculator", "Plain Notepad only"],
+          answer: 0,
+          explain: "AI IDEs like Antigravity, Cursor, and VS Code + AI streamline multi-file workflows."
+        },
+        {
+          q: "Why separate index.html, styles.css, and script.js?",
+          options: [
+            "To make files heavier",
+            "To keep code organized, maintainable, and easy for AI to edit cleanly",
+            "Because browsers cannot read single files",
+            "To hide the code"
+          ],
+          answer: 1,
+          explain: "Separation of concerns keeps projects clean and easy to update."
+        },
+        {
+          q: "How do Git & GitHub help during Vibe Coding?",
+          options: [
+            "For photo retouching",
+            "Track version history and roll back safely if an experiment breaks",
+            "Boost Wi-Fi speed",
+            "Replace web browsers"
+          ],
+          answer: 1,
+          explain: "Git version control gives you safe checkpoints whenever iterating with AI."
+        },
+        {
+          q: "Which Git command uploads your local commits to GitHub?",
+          options: ["git push", "git delete", "git sleep", "git print"],
+          answer: 0,
+          explain: "git push sends your committed changes to the remote GitHub repository."
+        },
+        {
+          q: "Where should website illustration assets be stored?",
+          options: [
+            "Neatly inside an images/ folder within the project directory",
+            "Scattered on the Desktop outside the repo",
+            "In the Recycle Bin",
+            "Excluded from the repository"
+          ],
+          answer: 0,
+          explain: "Keeping assets in images/ ensures relative paths work both locally and when deployed."
+        }
+      ]
+    }
+  },
+  {
+    id: "m4",
+    tag: { th: "Module 04", en: "Module 04" },
+    title: {
+      th: "สร้าง Interactive Web App แบบ Rapid Prototyping",
+      en: "Rapid Prototyping Interactive Web Apps"
+    },
+    questions: {
+      th: [
+        {
+          q: "ภาษาใดที่ใช้เพิ่มความสามารถในการโต้ตอบ (Interactivity) เช่น ปุ่มสลับโหมด ควิซ หรือฟอร์มบนหน้าเว็บ?",
+          options: ["JavaScript", "CSS เท่านั้น", "PDF", "MP3"],
+          answer: 0,
+          explain: "JavaScript ทำให้หน้าเว็บตอบสนองต่อการคลิก การกรอกฟอร์ม และการคำนวณได้ทันที"
+        },
+        {
+          q: "Responsive Design หมายถึงอะไร?",
+          options: [
+            "เว็บที่เปิดได้เฉพาะคอมพิวเตอร์จอใหญ่",
+            "การออกแบบให้หน้าเว็บปรับขนาดและจัดเรียงสวยงามทั้งมือถือ แท็บเล็ต และเดสก์ท็อป",
+            "เว็บที่มีสีเข้มเท่านั้น",
+            "เว็บที่ไม่มีรูปภาพ"
+          ],
+          answer: 1,
+          explain: "Responsive Design ใช้ Media Queries และ Grid/Flexbox เพื่อให้ใช้งานง่ายบนทุกขนาดหน้าจอ"
+        },
+        {
+          q: "localStorage ในเว็บเบราว์เซอร์ใช้ทำอะไร?",
+          options: [
+            "บันทึกข้อมูลฝั่งผู้ใช้ไว้ในเบราว์เซอร์ เช่น ธีมสี ภาษา หรือรายการ To-Do",
+            "ส่งข้อความ SMS",
+            "ลบไวรัสในคอมพิวเตอร์",
+            "สร้างโดเมนเว็บไซต์"
+          ],
+          answer: 0,
+          explain: "localStorage ช่วยจำค่าการตั้งค่าหรือข้อมูลของผู้ใช้แม้ปิดแล้วเปิดเว็บใหม่"
+        },
+        {
+          q: "รูปแบบข้อมูลใดที่นิยมใช้จัดเก็บและแลกเปลี่ยนข้อมูลโครงสร้างใน JavaScript?",
+          options: ["JSON", "BMP", "WAV", "EXE"],
+          answer: 0,
+          explain: "JSON (JavaScript Object Notation) อ่านง่ายและแปลงไปมากับ Object ใน JS ได้ทันที"
+        },
+        {
+          q: "ตัวอย่างโปรเจกต์ในรายวิชาที่ฝึกใช้ localStorage และตัวจับเวลาคือข้อใด?",
+          options: [
+            "Study Planner & Pomodoro App",
+            "โปรแกรมตัดต่อหนัง 4K",
+            "ระบบปฏิบัติการคอมพิวเตอร์",
+            "ไดรเวอร์เครื่องพิมพ์"
+          ],
+          answer: 0,
+          explain: "Study Planner & Pomodoro App ใช้ JavaScript ร่วมกับ localStorage เพื่อบันทึกแผนการอ่าน"
+        }
+      ],
+      en: [
+        {
+          q: "Which language adds interactivity like theme toggles, quizzes, and forms?",
+          options: ["JavaScript", "CSS only", "PDF", "MP3"],
+          answer: 0,
+          explain: "JavaScript handles events, state updates, calculations, and dynamic DOM changes."
+        },
+        {
+          q: "What does Responsive Design mean?",
+          options: [
+            "Desktop-only layouts",
+            "Adapting layout smoothly across smartphones, tablets, and desktops",
+            "Using only dark colors",
+            "Removing all images"
+          ],
+          answer: 1,
+          explain: "Responsive Design ensures great usability on every screen size."
+        },
+        {
+          q: "What is browser localStorage used for?",
+          options: [
+            "Saving client-side state like theme, language, or to-do lists in the browser",
+            "Sending SMS texts",
+            "Scanning viruses",
+            "Registering domain names"
+          ],
+          answer: 0,
+          explain: "localStorage persists user preferences and app data across page reloads."
+        },
+        {
+          q: "Which structured data format is standard in JavaScript web apps?",
+          options: ["JSON", "BMP", "WAV", "EXE"],
+          answer: 0,
+          explain: "JSON is lightweight, readable, and native to JavaScript."
+        },
+        {
+          q: "Which sample project practices timers and localStorage?",
+          options: [
+            "Study Planner & Pomodoro App",
+            "4K video editor",
+            "Operating system kernel",
+            "Printer driver"
+          ],
+          answer: 0,
+          explain: "The Study Planner & Pomodoro App combines JavaScript timers with localStorage."
+        }
+      ]
+    }
+  },
+  {
+    id: "m5",
+    tag: { th: "Module 05", en: "Module 05" },
+    title: {
+      th: "การตรวจสอบ แก้ไขบั๊ก (Debugging) และความปลอดภัยเบื้องต้น",
+      en: "Debugging, Code Review & Basic Web Safety"
+    },
+    questions: {
+      th: [
+        {
+          q: "เครื่องมือใดในเว็บเบราว์เซอร์ที่ใช้อ่าน Error ของ JavaScript และตรวจดู CSS Layout?",
+          options: ["Browser DevTools (F12)", "เครื่องคิดเลข", "โปรแกรมดูรูปภาพ", "ตัวจัดการไฟล์"],
+          answer: 0,
+          explain: "Browser DevTools มี Console และ Elements Inspector สำหรับตรวจสอบบั๊กได้ทันที"
+        },
+        {
+          q: "เมื่อพบ Error และต้องการให้ AI ช่วยแก้บั๊ก ควรส่งข้อมูลใดให้ AI?",
+          options: [
+            "พิมพ์แค่คำว่า 'พังแล้ว'",
+            "ข้อความ Error จริง อาการที่พบ และผลลัพธ์ที่คาดหวัง",
+            "ไม่บอกอะไรเลยให้ AI เดา",
+            "ลบโค้ดทั้งหมดก่อนถาม"
+          ],
+          answer: 1,
+          explain: "การส่งบริบทและ Error ที่ชัดเจนช่วยให้ AI วิเคราะห์สาเหตุและแก้ได้ตรงจุด"
+        },
+        {
+          q: "การ Refactor โค้ดหมายถึงอะไร?",
+          options: [
+            "ลบฟีเจอร์ทิ้งทั้งหมด",
+            "ปรับโครงสร้างโค้ดให้อ่านง่าย สะอาด โหลดเร็วขึ้น โดยยังคงการทำงานเดิม",
+            "เปลี่ยนชื่อไฟล์เป็นตัวเลขสุ่ม",
+            "ทำให้โค้ดซับซ้อนขึ้น"
+          ],
+          answer: 1,
+          explain: "Refactoring ช่วยปรับปรุงคุณภาพและความเป็นระเบียบของโค้ด"
+        },
+        {
+          q: "ข้อใดคือข้อควรระวังด้านความปลอดภัยที่สำคัญในการทำเว็บไซต์?",
+          options: [
+            "ไม่นำ API Key หรือรหัสผ่านลับไปวางเปิดเผยในโค้ดฝั่งหน้าเว็บสาธารณะ",
+            "แชร์รหัสผ่าน GitHub ไว้ในหน้า index.html",
+            "ปิด HTTPS เสมอ",
+            "ไม่ตรวจสอบสิทธิ์การเข้าถึง"
+          ],
+          answer: 0,
+          explain: "โค้ดฝั่งหน้าเว็บ (HTML/JS) ทุกคนเปิดดูได้ จึงห้ามใส่รหัสลับหรือ API Key ส่วนตัวไว้"
+        },
+        {
+          q: "Accessibility (การเข้าถึงเว็บไซต์) ที่ดีควรคำนึงถึงข้อใด?",
+          options: [
+            "ใส่ alt ให้รูปภาพ ความต่างสีอ่านชัดเจน และมีป้ายกำกับที่ชัดเจน",
+            "ใช้ตัวอักษรเล็กที่สุดเท่าที่จะทำได้",
+            "ใช้สีตัวอักษรเดียวกับสีพื้นหลัง",
+            "ตัดการรองรับคีย์บอร์ดออก"
+          ],
+          answer: 0,
+          explain: "Accessibility ช่วยให้ผู้ใช้ทุกคนรวมถึงผู้ที่ใช้โปรแกรมอ่านหน้าจอใช้งานเว็บได้สะดวก"
+        }
+      ],
+      en: [
+        {
+          q: "Which built-in browser tool inspects JS errors and CSS layouts?",
+          options: ["Browser DevTools (F12)", "Calculator", "Photo Viewer", "File Explorer"],
+          answer: 0,
+          explain: "DevTools provides Console logs, Network inspection, and DOM/CSS debugging."
+        },
+        {
+          q: "What should you share with AI when asking it to fix a bug?",
+          options: [
+            "Just say 'it is broken'",
+            "The exact error message, observed symptom, and expected behavior",
+            "Nothing at all",
+            "Delete all code first"
+          ],
+          answer: 1,
+          explain: "Exact errors and expected outcomes help AI pinpoint the root cause quickly."
+        },
+        {
+          q: "What does refactoring code mean?",
+          options: [
+            "Deleting all features",
+            "Improving code clarity, structure, and performance without breaking behavior",
+            "Renaming files randomly",
+            "Making code harder to read"
+          ],
+          answer: 1,
+          explain: "Refactoring keeps code clean, readable, and maintainable."
+        },
+        {
+          q: "Which web safety practice is essential for public sites?",
+          options: [
+            "Never expose private API keys or secret passwords in client-side code",
+            "Paste your GitHub password into index.html",
+            "Always disable HTTPS",
+            "Ignore permissions"
+          ],
+          answer: 0,
+          explain: "Client-side HTML/JS is publicly visible, so secrets must never be hardcoded there."
+        },
+        {
+          q: "Which practice improves web Accessibility?",
+          options: [
+            "Adding image alt text, strong color contrast, and clear labels",
+            "Using tiny unreadable fonts",
+            "Matching text color to background color",
+            "Disabling keyboard navigation"
+          ],
+          answer: 0,
+          explain: "Accessible websites work well for everyone, including assistive technologies."
+        }
+      ]
+    }
+  },
+  {
+    id: "m6",
+    tag: { th: "Module 06", en: "Module 06" },
+    title: {
+      th: "การ Deploy ขึ้นออนไลน์ และนำเสนอ Final Project",
+      en: "Online Deployment & Final Project Demo Day"
+    },
+    questions: {
+      th: [
+        {
+          q: "แพลตฟอร์มใดต่อไปนี้ใช้ Deploy เว็บไซต์แบบ Static ฟรีได้ในรายวิชานี้?",
+          options: ["GitHub Pages / Vercel / Netlify", "Microsoft Word", "Adobe Premiere", "WinRAR"],
+          answer: 0,
+          explain: "GitHub Pages, Vercel และ Netlify ให้บริการโฮสต์เว็บ Static ฟรีพร้อม HTTPS"
+        },
+        {
+          q: "ไฟล์หน้าแรกที่ GitHub Pages จะเปิดแสดงผลโดยอัตโนมัติต้องตั้งชื่อว่าอะไร?",
+          options: ["index.html", "start.txt", "webpage.docx", "main.css"],
+          answer: 0,
+          explain: "เว็บเซิร์ฟเวอร์มาตรฐานรวมถึง GitHub Pages ใช้ index.html เป็นหน้าหลัก"
+        },
+        {
+          q: "ก่อนนำเสนอ Final Project ในวัน Demo Day ควรตรวจสอบสิ่งใด?",
+          options: [
+            "ทดสอบลิงก์จริงทั้งบนคอมและสมาร์ตโฟน รวมถึง SEO พื้นฐานและความเร็วโหลด",
+            "ไม่ต้องเปิดดูลิงก์จริงก่อนนำเสนอ",
+            "ปิดการเข้าถึงแบบสาธารณะ",
+            "ลบรูปภาพทั้งหมดออก"
+          ],
+          answer: 0,
+          explain: "ควรทดสอบการแสดงผลจริงบนหลายอุปกรณ์เพื่อให้พร้อมสำหรับการสาธิต"
+        },
+        {
+          q: "สัดส่วนคะแนนของ Final Project & Demo Day ในรายวิชานี้คิดเป็นกี่เปอร์เซ็นต์?",
+          options: ["10%", "25%", "35%", "50%"],
+          answer: 2,
+          explain: "Final Project & Demo Day มีสัดส่วนคะแนน 35% ของคะแนนรวมทั้งหมด"
+        },
+        {
+          q: "หลัง Deploy ผลงานขึ้นออนไลน์แล้ว ผู้เรียนสามารถนำไปต่อยอดอย่างไรได้บ้าง?",
+          options: [
+            "แนบลิงก์สาธารณะในพอร์ตโฟลิโอ เรซูเม่ หรือสร้าง QR Code ให้ผู้อื่นสแกนใช้งานได้จริง",
+            "ใช้งานได้เฉพาะในห้องเรียนเท่านั้น",
+            "ไม่สามารถแชร์ลิงก์ให้ผู้อื่นดูได้",
+            "ต้องลบเว็บทิ้งทันทีหลังสอบ"
+          ],
+          answer: 0,
+          explain: "ลิงก์ออนไลน์จริงช่วยสร้างพอร์ตโฟลิโอที่จับต้องได้และแชร์ได้ทันที"
+        }
+      ],
+      en: [
+        {
+          q: "Which platforms offer free static website deployment in this course?",
+          options: ["GitHub Pages / Vercel / Netlify", "Microsoft Word", "Adobe Premiere", "WinRAR"],
+          answer: 0,
+          explain: "GitHub Pages, Vercel, and Netlify all offer free HTTPS static hosting."
+        },
+        {
+          q: "What filename does GitHub Pages serve by default as the homepage?",
+          options: ["index.html", "start.txt", "webpage.docx", "main.css"],
+          answer: 0,
+          explain: "Standard static hosts look for index.html at the root directory."
+        },
+        {
+          q: "What should you verify before Final Project Demo Day?",
+          options: [
+            "Test the live URL on desktop & mobile, plus basic SEO and load speed",
+            "Never open the live URL before presenting",
+            "Set the site to private",
+            "Remove all images"
+          ],
+          answer: 0,
+          explain: "Testing the live site across devices ensures a smooth Demo Day presentation."
+        },
+        {
+          q: "What percentage of the course grade is the Final Project & Demo Day?",
+          options: ["10%", "25%", "35%", "50%"],
+          answer: 2,
+          explain: "Final Project & Demo Day accounts for 35% of the total grade."
+        },
+        {
+          q: "How can you use your deployed project after finishing the course?",
+          options: [
+            "Share the live URL or QR Code in your portfolio and resume",
+            "It only works inside the classroom",
+            "The link cannot be shared",
+            "It must be deleted immediately"
+          ],
+          answer: 0,
+          explain: "Live deployed projects make strong, shareable portfolio pieces."
+        }
+      ]
+    }
+  }
+];
+
+let activeQuizModuleId = "m1";
+let quizSelections = {}; // { m1: { 0: 1, 1: 0, ... } }
+let quizSubmittedModules = {}; // { m1: { score, total, pct, savedMsg } }
+
+function initKnowledgeQuiz() {
+  const form = document.getElementById("quizForm");
+  const retryBtn = document.getElementById("quizRetryBtn");
+  const nameInput = document.getElementById("quizLearnerName");
+  const idInput = document.getElementById("quizLearnerId");
+  if (!form) return;
+
+  // Restore saved learner info & previous best scores from localStorage
+  try {
+    const savedName = localStorage.getItem("ai-vibe-learner-name");
+    const savedId = localStorage.getItem("ai-vibe-learner-id");
+    if (nameInput && savedName) nameInput.value = savedName;
+    if (idInput && savedId) idInput.value = savedId;
+
+    const savedScores = JSON.parse(localStorage.getItem("ai-vibe-quiz-scores") || "{}");
+    Object.keys(savedScores).forEach((mid) => {
+      quizSubmittedModules[mid] = savedScores[mid];
+    });
+  } catch {
+    // Ignore storage read errors
+  }
+
+  nameInput?.addEventListener("input", () => {
+    try {
+      localStorage.setItem("ai-vibe-learner-name", nameInput.value.trim());
+    } catch {
+      // Ignore
+    }
+  });
+
+  idInput?.addEventListener("input", () => {
+    try {
+      localStorage.setItem("ai-vibe-learner-id", idInput.value.trim());
+    } catch {
+      // Ignore
+    }
+  });
+
+  // Jump buttons inside Syllabus accordions
+  document.querySelectorAll("[data-jump-quiz]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mid = btn.getAttribute("data-jump-quiz");
+      if (mid) {
+        activeQuizModuleId = mid;
+        renderQuizUI();
+        document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
+
+  form.addEventListener("submit", handleQuizSubmit);
+
+  retryBtn?.addEventListener("click", () => {
+    delete quizSelections[activeQuizModuleId];
+    delete quizSubmittedModules[activeQuizModuleId];
+    renderQuizUI();
+  });
+
+  renderQuizUI();
+}
+
+function getActiveQuizModule() {
+  return QUIZ_BANK.find((m) => m.id === activeQuizModuleId) || QUIZ_BANK[0];
+}
+
+function renderQuizUI() {
+  const tabsEl = document.getElementById("quizModuleTabs");
+  const tagEl = document.getElementById("quizActiveTag");
+  const titleEl = document.getElementById("quizActiveTitle");
+  const questionsEl = document.getElementById("quizQuestions");
+  const submitBtn = document.getElementById("quizSubmitBtn");
+  const retryBtn = document.getElementById("quizRetryBtn");
+  const resultBox = document.getElementById("quizResultBox");
+  const nameInput = document.getElementById("quizLearnerName");
+  const idInput = document.getElementById("quizLearnerId");
+  if (!tabsEl || !questionsEl) return;
+
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+  if (nameInput && dict["quiz.namePh"]) nameInput.placeholder = dict["quiz.namePh"];
+  if (idInput && dict["quiz.idPh"]) idInput.placeholder = dict["quiz.idPh"];
+
+  // Render module selector tabs
+  tabsEl.innerHTML = "";
+  QUIZ_BANK.forEach((mod) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `quiz-tab-btn${mod.id === activeQuizModuleId ? " active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(mod.id === activeQuizModuleId));
+
+    const label = document.createElement("span");
+    label.textContent = mod.tag[currentLang] || mod.tag.th;
+    btn.appendChild(label);
+
+    const record = quizSubmittedModules[mod.id];
+    if (record && typeof record.score === "number") {
+      const badge = document.createElement("span");
+      badge.className = "quiz-tab-score";
+      badge.textContent = `✓ ${record.score}/${record.total}`;
+      btn.appendChild(badge);
+    }
+
+    btn.addEventListener("click", () => {
+      activeQuizModuleId = mod.id;
+      renderQuizUI();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  const mod = getActiveQuizModule();
+  const questions = mod.questions[currentLang] || mod.questions.th;
+  const selections = quizSelections[mod.id] || {};
+  const submitted = quizSubmittedModules[mod.id];
+  const isReviewMode = Boolean(submitted && submitted.reviewed);
+
+  if (tagEl) tagEl.textContent = mod.tag[currentLang] || mod.tag.th;
+  if (titleEl) titleEl.textContent = mod.title[currentLang] || mod.title.th;
+
+  // Render 5 questions
+  questionsEl.innerHTML = "";
+  questions.forEach((item, qIdx) => {
+    const card = document.createElement("div");
+    card.className = "quiz-q-card";
+
+    const qTitle = document.createElement("div");
+    qTitle.className = "quiz-q-title";
+    qTitle.textContent = `${qIdx + 1}. ${item.q}`;
+    card.appendChild(qTitle);
+
+    const optsWrap = document.createElement("div");
+    optsWrap.className = "quiz-options";
+
+    item.options.forEach((optText, optIdx) => {
+      const optLabel = document.createElement("label");
+      optLabel.className = "quiz-option";
+      const isSelected = selections[qIdx] === optIdx;
+      if (isSelected) optLabel.classList.add("selected");
+
+      if (isReviewMode) {
+        if (optIdx === item.answer) {
+          optLabel.classList.add("correct");
+        } else if (isSelected && optIdx !== item.answer) {
+          optLabel.classList.add("wrong");
+        }
+      }
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = `quiz_${mod.id}_q${qIdx}`;
+      radio.value = String(optIdx);
+      radio.checked = isSelected;
+      radio.disabled = isReviewMode;
+      radio.addEventListener("change", () => {
+        if (!quizSelections[mod.id]) quizSelections[mod.id] = {};
+        quizSelections[mod.id][qIdx] = optIdx;
+        optsWrap.querySelectorAll(".quiz-option").forEach((el) => el.classList.remove("selected"));
+        optLabel.classList.add("selected");
+        updateQuizProgress();
+      });
+
+      const span = document.createElement("span");
+      span.textContent = optText;
+
+      optLabel.appendChild(radio);
+      optLabel.appendChild(span);
+      optsWrap.appendChild(optLabel);
+    });
+
+    card.appendChild(optsWrap);
+
+    if (isReviewMode && item.explain) {
+      const exp = document.createElement("div");
+      exp.className = "quiz-explain";
+      exp.textContent = `💡 ${item.explain}`;
+      card.appendChild(exp);
+    }
+
+    questionsEl.appendChild(card);
+  });
+
+  if (submitBtn) {
+    submitBtn.hidden = isReviewMode;
+    submitBtn.textContent = dict["quiz.submit"];
+  }
+  if (retryBtn) {
+    retryBtn.hidden = !isReviewMode;
+    retryBtn.textContent = dict["quiz.retry"];
+  }
+
+  if (resultBox) {
+    if (isReviewMode) {
+      resultBox.hidden = false;
+      const scoreText =
+        currentLang === "th"
+          ? `คุณได้คะแนน ${submitted.score} / ${submitted.total} (${submitted.pct}%)`
+          : `Your Score: ${submitted.score} / ${submitted.total} (${submitted.pct}%)`;
+      resultBox.innerHTML = `<div class="quiz-result-score">${scoreText}</div><p class="quiz-result-detail">${submitted.statusMsg || ""}</p>`;
+    } else {
+      resultBox.hidden = true;
+    }
+  }
+
+  updateQuizProgress();
+}
+
+function updateQuizProgress() {
+  const progressEl = document.getElementById("quizProgressText");
+  if (!progressEl) return;
+  const mod = getActiveQuizModule();
+  const total = (mod.questions[currentLang] || mod.questions.th).length;
+  const answered = Object.keys(quizSelections[mod.id] || {}).length;
+  progressEl.textContent =
+    currentLang === "th"
+      ? `ตอบแล้ว ${answered} / ${total} ข้อ`
+      : `Answered ${answered} / ${total}`;
+}
+
+async function handleQuizSubmit(e) {
+  e.preventDefault();
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+  const nameInput = document.getElementById("quizLearnerName");
+  const idInput = document.getElementById("quizLearnerId");
+  const submitBtn = document.getElementById("quizSubmitBtn");
+  const resultBox = document.getElementById("quizResultBox");
+
+  const learnerName = nameInput?.value.trim() || "";
+  const learnerId = idInput?.value.trim() || "";
+
+  if (!learnerName) {
+    if (resultBox) {
+      resultBox.hidden = false;
+      resultBox.innerHTML = `<p class="quiz-result-detail">⚠️ ${dict["quiz.needName"]}</p>`;
+    }
+    nameInput?.focus();
+    return;
+  }
+
+  const mod = getActiveQuizModule();
+  const questions = mod.questions[currentLang] || mod.questions.th;
+  const selections = quizSelections[mod.id] || {};
+
+  if (Object.keys(selections).length < questions.length) {
+    if (resultBox) {
+      resultBox.hidden = false;
+      resultBox.innerHTML = `<p class="quiz-result-detail">⚠️ ${dict["quiz.needAll"]}</p>`;
+    }
+    return;
+  }
+
+  // Grade answers
+  let score = 0;
+  questions.forEach((item, idx) => {
+    if (selections[idx] === item.answer) score += 1;
+  });
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = dict["quiz.submitting"];
+  }
+
+  const payload = {
+    type: "quiz",
+    learnerName,
+    learnerId,
+    moduleId: mod.id,
+    moduleTitle: `${mod.tag.en}: ${mod.title.th}`,
+    score: String(score),
+    total: String(total),
+    percentage: `${pct}%`,
+    lang: currentLang,
+    spreadsheetId: GOOGLE_SHEET_ID
+  };
+
+  let statusMsg = dict["quiz.savedSheet"];
+
+  try {
+    const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+      method: "POST",
+      body: new URLSearchParams(payload)
+    });
+    if (response.ok) {
+      const resJson = await response.json().catch(() => ({ status: "success" }));
+      if (resJson.status === "error") throw new Error(resJson.message);
+    }
+  } catch {
+    try {
+      await fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: new URLSearchParams(payload)
+      });
+    } catch {
+      statusMsg = dict["quiz.savedError"];
+    }
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = dict["quiz.submit"];
+    }
+  }
+
+  quizSubmittedModules[mod.id] = {
+    score,
+    total,
+    pct,
+    reviewed: true,
+    statusMsg
+  };
+
+  try {
+    const savedScores = JSON.parse(localStorage.getItem("ai-vibe-quiz-scores") || "{}");
+    savedScores[mod.id] = { score, total, pct };
+    localStorage.setItem("ai-vibe-quiz-scores", JSON.stringify(savedScores));
+  } catch {
+    // Ignore storage errors
+  }
+
+  renderQuizUI();
 }

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Ambient Pastel Background Glow -->
@@ -78,6 +78,7 @@
       <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
         <a href="#about" data-i18n="nav.about">เกี่ยวกับวิชา</a>
         <a href="#syllabus" data-i18n="nav.syllabus">แผนการเรียน</a>
+        <a href="#quiz" data-i18n="nav.quiz">แบบทดสอบ</a>
         <a href="#tools" data-i18n="nav.tools">เครื่องมือ</a>
         <a href="#projects" data-i18n="nav.projects">ตัวอย่างโปรเจกต์</a>
         <a href="#assessment" data-i18n="nav.assessment">การประเมินผล</a>
@@ -266,6 +267,9 @@
                 <strong data-i18n="syllabus.deliverableLabel">ชิ้นงานประจำบท:</strong>
                 <span data-i18n="m1.deliv">หน้าโปรไฟล์แนะนำตัวชิ้นแรกด้วย AI</span>
               </div>
+              <button class="btn btn-outline btn-sm module-quiz-jump" type="button" data-jump-quiz="m1" data-i18n="syllabus.takeQuiz">
+                ทำแบบทดสอบบทนี้ (5 ข้อ) →
+              </button>
             </div>
           </article>
 
@@ -288,6 +292,9 @@
                 <strong data-i18n="syllabus.deliverableLabel">ชิ้นงานประจำบท:</strong>
                 <span data-i18n="m2.deliv">ชุด Prompt Blueprint และ Landing Page 1 หน้า</span>
               </div>
+              <button class="btn btn-outline btn-sm module-quiz-jump" type="button" data-jump-quiz="m2" data-i18n="syllabus.takeQuiz">
+                ทำแบบทดสอบบทนี้ (5 ข้อ) →
+              </button>
             </div>
           </article>
 
@@ -310,6 +317,9 @@
                 <strong data-i18n="syllabus.deliverableLabel">ชิ้นงานประจำบท:</strong>
                 <span data-i18n="m3.deliv">เว็บไซต์หลายหน้าพร้อมระบบจัดเก็บโค้ดบน GitHub</span>
               </div>
+              <button class="btn btn-outline btn-sm module-quiz-jump" type="button" data-jump-quiz="m3" data-i18n="syllabus.takeQuiz">
+                ทำแบบทดสอบบทนี้ (5 ข้อ) →
+              </button>
             </div>
           </article>
 
@@ -332,6 +342,9 @@
                 <strong data-i18n="syllabus.deliverableLabel">ชิ้นงานประจำบท:</strong>
                 <span data-i18n="m4.deliv">มินิเว็บแอปพลิเคชันที่ใช้งานได้จริง 1 ชิ้น</span>
               </div>
+              <button class="btn btn-outline btn-sm module-quiz-jump" type="button" data-jump-quiz="m4" data-i18n="syllabus.takeQuiz">
+                ทำแบบทดสอบบทนี้ (5 ข้อ) →
+              </button>
             </div>
           </article>
 
@@ -354,6 +367,9 @@
                 <strong data-i18n="syllabus.deliverableLabel">ชิ้นงานประจำบท:</strong>
                 <span data-i18n="m5.deliv">รายงานการตรวจแก้และปรับปรุงประสิทธิภาพเว็บ</span>
               </div>
+              <button class="btn btn-outline btn-sm module-quiz-jump" type="button" data-jump-quiz="m5" data-i18n="syllabus.takeQuiz">
+                ทำแบบทดสอบบทนี้ (5 ข้อ) →
+              </button>
             </div>
           </article>
 
@@ -376,14 +392,74 @@
                 <strong data-i18n="syllabus.deliverableLabel">ชิ้นงานประจำบท:</strong>
                 <span data-i18n="m6.deliv">Final Project ออนไลน์พร้อมลิงก์ใช้งานจริง</span>
               </div>
+              <button class="btn btn-outline btn-sm module-quiz-jump" type="button" data-jump-quiz="m6" data-i18n="syllabus.takeQuiz">
+                ทำแบบทดสอบบทนี้ (5 ข้อ) →
+              </button>
             </div>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- Knowledge Quiz Section (6 Modules x 5 Questions -> Auto-saves Score to Google Sheet) -->
+    <section class="section" id="quiz">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">KNOWLEDGE CHECK</span>
+          <h2 data-i18n="quiz.title">แบบทดสอบความรู้ประจำหัวข้อ (บทละ 5 ข้อ)</h2>
+          <p data-i18n="quiz.desc">เลือกหัวข้อที่ต้องการทดสอบ ตอบครบทั้ง 5 ข้อเพื่อดูคะแนนทันที พร้อมบันทึกผลคะแนนลง Google Sheet อัตโนมัติ</p>
+        </div>
+
+        <div class="quiz-shell reveal">
+          <!-- Learner Info for Score Recording -->
+          <div class="quiz-learner-bar">
+            <div class="form-field">
+              <label for="quizLearnerName" data-i18n="quiz.nameLabel">ชื่อ-นามสกุลผู้ทำแบบทดสอบ *</label>
+              <input id="quizLearnerName" type="text" placeholder="เช่น สมชาย ใจดี" autocomplete="name" />
+            </div>
+            <div class="form-field">
+              <label for="quizLearnerId" data-i18n="quiz.idLabel">รหัสนักศึกษา / อีเมล</label>
+              <input id="quizLearnerId" type="text" placeholder="เช่น 67010001 หรือ name@example.com" />
+            </div>
+          </div>
+
+          <!-- Module Tabs -->
+          <div class="quiz-tabs" id="quizModuleTabs" role="tablist" aria-label="เลือกหัวข้อแบบทดสอบ"></div>
+
+          <!-- Active Quiz Header -->
+          <div class="quiz-meta-bar">
+            <div>
+              <span class="module-tag" id="quizActiveTag">Module 01</span>
+              <h3 class="quiz-active-title" id="quizActiveTitle">ปูพื้นฐาน AI Vibe Coding &amp; Mindset ยุคใหม่</h3>
+            </div>
+            <span class="quiz-progress-pill" id="quizProgressText">ตอบแล้ว 0 / 5 ข้อ</span>
+          </div>
+
+          <!-- Questions List -->
+          <form id="quizForm" novalidate>
+            <div class="quiz-questions" id="quizQuestions"></div>
+
+            <div class="quiz-actions">
+              <button class="btn btn-primary btn-lg" id="quizSubmitBtn" type="submit" data-i18n="quiz.submit">
+                ส่งคำตอบและบันทึกคะแนน
+              </button>
+              <button class="btn btn-outline btn-lg" id="quizRetryBtn" type="button" data-i18n="quiz.retry" hidden>
+                ทำแบบทดสอบบทนี้อีกครั้ง
+              </button>
+              <span class="sheet-badge">
+                <span aria-hidden="true">🟢</span>
+                <span data-i18n="quiz.sheetNote">บันทึกคะแนนลงชีต QuizScores อัตโนมัติ</span>
+              </span>
+            </div>
+
+            <div class="quiz-result-box" id="quizResultBox" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- Tools & Tech Stack -->
-    <section class="section" id="tools">
+    <section class="section section-alt" id="tools">
       <div class="container">
         <div class="section-header reveal">
           <span class="section-eyebrow">TOOLS &amp; STACK</span>
@@ -839,6 +915,6 @@
     </button>
   </div>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
