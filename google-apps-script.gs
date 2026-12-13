@@ -1,21 +1,23 @@
 /**
- * Google Apps Script — AI Vibe Code Course Registration & Quiz Scores Receiver
+ * Google Apps Script — AI Vibe Code Registration, Quiz Scores & Chatbot Logs
  * Target Google Sheet ID: 1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc
  *
- * รองรับการบันทึก 2 แท็บอัตโนมัติในไฟล์ Google Sheet เดียวกัน:
+ * รองรับการบันทึก 3 แท็บอัตโนมัติในไฟล์ Google Sheet เดียวกัน:
  * 1. แท็บ "Registrations" — ข้อมูลลงทะเบียนเรียน
  * 2. แท็บ "QuizScores"    — คะแนนแบบทดสอบความรู้รายโมดูล (5 ข้อ/หัวข้อ)
+ * 3. แท็บ "ChatLogs"      — บันทึกคำถามและคำตอบของแชตบอท
  *
- * วิธีอัปเดตโค้ดเดิม (Keep same Web App URL):
+ * วิธีอัปเดตโค้ดเดิม (ใช้ Web App URL เดิมได้ทันที):
  * 1. เปิด Extensions -> Apps Script ใน Google Sheet
  * 2. วางโค้ดนี้ทับโค้ดเดิมทั้งหมด แล้วกด Save
  * 3. กด Deploy -> Manage deployments -> กดรูปดินสอ (Edit)
- * 4. เปลี่ยน Version เป็น "New version" -> กด Deploy (URL เดิมจะใช้ได้ต่อทันที)
+ * 4. เปลี่ยน Version เป็น "New version" -> กด Deploy
  */
 
 const SPREADSHEET_ID = "1frwacEGQne23VX_Ug_sKfZKvS7FwUuBB6WcxMfUIYIc";
 const REGISTRATION_SHEET = "Registrations";
 const QUIZ_SHEET = "QuizScores";
+const CHAT_SHEET = "ChatLogs";
 
 function doPost(e) {
   try {
@@ -31,9 +33,7 @@ function doPost(e) {
 
     if (data.type === "quiz") {
       let sheet = ss.getSheetByName(QUIZ_SHEET);
-      if (!sheet) {
-        sheet = ss.insertSheet(QUIZ_SHEET);
-      }
+      if (!sheet) sheet = ss.insertSheet(QUIZ_SHEET);
       if (sheet.getLastRow() === 0) {
         sheet.appendRow([
           "Timestamp",
@@ -64,11 +64,38 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    if (data.type === "chat") {
+      let sheet = ss.getSheetByName(CHAT_SHEET);
+      if (!sheet) sheet = ss.insertSheet(CHAT_SHEET);
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow([
+          "Timestamp",
+          "Learner Name",
+          "Question",
+          "Answer",
+          "Matched Topic",
+          "Language"
+        ]);
+        sheet.getRange(1, 1, 1, 6).setFontWeight("bold");
+      }
+
+      sheet.appendRow([
+        now,
+        data.learnerName || "Guest",
+        data.question || "",
+        data.answer || "",
+        data.topic || "out_of_scope",
+        data.lang || "th"
+      ]);
+
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: "success", type: "chat", timestamp: now }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     // Default: Course Registration
     let sheet = ss.getSheetByName(REGISTRATION_SHEET);
-    if (!sheet) {
-      sheet = ss.insertSheet(REGISTRATION_SHEET);
-    }
+    if (!sheet) sheet = ss.insertSheet(REGISTRATION_SHEET);
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
         "Timestamp",
@@ -108,9 +135,9 @@ function doGet() {
   return ContentService
     .createTextOutput(JSON.stringify({
       status: "ok",
-      service: "AI Vibe Code Registration & Quiz API",
+      service: "AI Vibe Code Registration, Quiz & ChatLogs API",
       spreadsheetId: SPREADSHEET_ID,
-      sheets: [REGISTRATION_SHEET, QUIZ_SHEET]
+      sheets: [REGISTRATION_SHEET, QUIZ_SHEET, CHAT_SHEET]
     }))
     .setMimeType(ContentService.MimeType.JSON);
 }

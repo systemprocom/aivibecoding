@@ -1016,8 +1016,9 @@ function appendChatMessage(text, role) {
 
 function handleUserChatQuery(query) {
   appendChatMessage(query, "user");
-  const answer = findOfflineCourseAnswer(query);
-  appendChatMessage(answer, "bot");
+  const result = findOfflineCourseAnswer(query);
+  appendChatMessage(result.answer, "bot");
+  logChatbotExchange(query, result.answer, result.topic);
 }
 
 function findOfflineCourseAnswer(rawQuery) {
@@ -1040,9 +1041,56 @@ function findOfflineCourseAnswer(rawQuery) {
   }
 
   if (bestEntry && bestScore > 0) {
-    return bestEntry[currentLang] || bestEntry.th;
+    return {
+      answer: bestEntry[currentLang] || bestEntry.th,
+      topic: bestEntry.id
+    };
   }
-  return CHAT_FALLBACK[currentLang] || CHAT_FALLBACK.th;
+  return {
+    answer: CHAT_FALLBACK[currentLang] || CHAT_FALLBACK.th,
+    topic: "out_of_scope"
+  };
+}
+
+function logChatbotExchange(question, answer, topic) {
+  let learnerName = "Guest";
+  try {
+    learnerName = localStorage.getItem("ai-vibe-learner-name") || "Guest";
+    const logs = JSON.parse(localStorage.getItem("ai-vibe-chat-logs") || "[]");
+    logs.push({
+      timestamp: new Date().toISOString(),
+      learnerName,
+      question,
+      answer,
+      topic,
+      lang: currentLang
+    });
+    // Keep last 100 entries locally
+    localStorage.setItem("ai-vibe-chat-logs", JSON.stringify(logs.slice(-100)));
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (!GOOGLE_APPS_SCRIPT_URL) return;
+
+  const payload = new URLSearchParams({
+    type: "chat",
+    learnerName,
+    question,
+    answer,
+    topic,
+    lang: currentLang,
+    spreadsheetId: GOOGLE_SHEET_ID
+  });
+
+  // Fire-and-forget background sync (never blocks offline chatbot UX)
+  fetch(GOOGLE_APPS_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: payload
+  }).catch(() => {
+    // Silently ignore if offline
+  });
 }
 
 /* 9. Copy Website URL Button (QR Card) */
