@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Ambient Pastel Background Glow -->
@@ -79,6 +79,7 @@
         <a href="#about" data-i18n="nav.about">เกี่ยวกับวิชา</a>
         <a href="#syllabus" data-i18n="nav.syllabus">แผนการเรียน</a>
         <a href="#quiz" data-i18n="nav.quiz">แบบทดสอบ</a>
+        <a href="#tutor" data-i18n="nav.tutor">Tutor</a>
         <a href="#tools" data-i18n="nav.tools">เครื่องมือ</a>
         <a href="#projects" data-i18n="nav.projects">ตัวอย่างโปรเจกต์</a>
         <a href="#assessment" data-i18n="nav.assessment">การประเมินผล</a>
@@ -458,8 +459,76 @@
       </div>
     </section>
 
+    <!-- AI Tutor Section (Powered by Google Gemini Flash Latest) -->
+    <section class="section section-alt" id="tutor">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">AI TUTOR • GEMINI FLASH LATEST</span>
+          <h2 data-i18n="tutor.title">ผู้ช่วยติวเตอร์อัจฉริยะ (AI Tutor)</h2>
+          <p data-i18n="tutor.desc">ถาม-ตอบได้ทุกเรื่องที่อยากเรียนรู้ ทั้งเนื้อหารายวิชา การเขียนโค้ด การออกแบบ Prompt หรือความรู้ทั่วไป ขับเคลื่อนด้วย Google Gemini รุ่นฟรีล่าสุด</p>
+        </div>
+
+        <div class="tutor-shell reveal">
+          <div class="tutor-topbar">
+            <div class="tutor-identity">
+              <span class="tutor-avatar" aria-hidden="true">🎓</span>
+              <div>
+                <strong data-i18n="tutor.assistantName">AI Vibe Tutor</strong>
+                <span class="tutor-model-pill">gemini-flash-latest</span>
+              </div>
+            </div>
+            <div class="tutor-top-actions">
+              <button class="btn btn-outline btn-sm" id="tutorKeyToggle" type="button" data-i18n="tutor.keyBtn">
+                ⚙️ ตั้งค่า Key
+              </button>
+              <button class="btn btn-outline btn-sm" id="tutorClearBtn" type="button" data-i18n="tutor.clear">
+                ล้างแชต
+              </button>
+            </div>
+          </div>
+
+          <div class="tutor-key-panel" id="tutorKeyPanel" hidden>
+            <p class="tutor-key-note" data-i18n="tutor.keyNote">
+              ค่าเริ่มต้นจะเชื่อมต่อผ่าน Google Apps Script อย่างปลอดภัย (ไม่เปิดเผย API Key บนเว็บสาธารณะ) หรือสามารถใส่ Google Gemini API Key ส่วนตัวด้านล่างเพื่อทดสอบจากเบราว์เซอร์เครื่องนี้ได้ทันที:
+            </p>
+            <div class="tutor-key-row">
+              <input
+                id="tutorApiKeyInput"
+                type="password"
+                placeholder="วาง Google Gemini API Key (เก็บเฉพาะในเบราว์เซอร์นี้)"
+                autocomplete="off"
+              />
+              <button class="btn btn-primary btn-sm" id="tutorSaveKeyBtn" type="button" data-i18n="tutor.saveKey">
+                บันทึก Key
+              </button>
+              <button class="btn btn-outline btn-sm" id="tutorClearKeyBtn" type="button" data-i18n="tutor.clearKey">
+                ลบ Key
+              </button>
+            </div>
+          </div>
+
+          <div class="tutor-messages" id="tutorMessages" aria-live="polite"></div>
+
+          <div class="tutor-starters" id="tutorStarters" aria-label="ตัวอย่างคำถามสำหรับ AI Tutor"></div>
+
+          <form class="tutor-form" id="tutorForm" autocomplete="off">
+            <input
+              class="tutor-input"
+              id="tutorInput"
+              type="text"
+              placeholder="ถามได้ทุกเรื่อง เช่น อธิบาย CSS Flexbox, ช่วยเขียน Prompt, หรือความรู้ทั่วไป..."
+              aria-label="พิมพ์คำถามถึง AI Tutor"
+            />
+            <button class="btn btn-primary btn-sm tutor-send-btn" id="tutorSendBtn" type="submit" data-i18n="tutor.send">
+              ถาม Tutor
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- Tools & Tech Stack -->
-    <section class="section section-alt" id="tools">
+    <section class="section" id="tools">
       <div class="container">
         <div class="section-header reveal">
           <span class="section-eyebrow">TOOLS &amp; STACK</span>
@@ -915,6 +984,6 @@
     </button>
   </div>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
